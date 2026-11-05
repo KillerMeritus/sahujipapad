@@ -4,11 +4,13 @@
 
 import axios from "axios";
 
-export const axiosInstance = axios.create({
-    baseURL : import.meta.env.VITE_API_URL || 'http://localhost:1001/',
-    withCredentials : true,
-    headers:{
-        "Content-Type":"application/json"
-    }
+const rawBaseURL = import.meta.env.VITE_API_URL || 'http://localhost:1001/';
+const formattedBaseURL = rawBaseURL.endsWith('/') ? rawBaseURL : `${rawBaseURL}/`;
 
-})
+export const axiosInstance = axios.create({
+    baseURL: formattedBaseURL,
+    withCredentials: true,
+    headers: {
+        "Content-Type": "application/json"
+    }
+});

@@ -13,6 +13,9 @@ import orderRoutes from './routes/order.routes.js';
 
 const app = express();
 
+// Trust reverse proxy (essential for Render/HTTPS cookies)
+app.set("trust proxy", 1);
+
 const allowedOrigins = [
     "http://localhost:5173",
     "http://localhost:3000",
@@ -22,7 +25,8 @@ const allowedOrigins = [
 app.use(cors({
     origin: (origin, callback) => {
         // Allow requests with no origin (mobile apps, Postman, server webhooks like Shiprocket)
-        if (!origin || allowedOrigins.includes(origin)) {
+        // or allowedOrigins, or any Vercel domain (*.vercel.app)
+        if (!origin || allowedOrigins.includes(origin) || origin.endsWith(".vercel.app")) {
             callback(null, true);
         } else {
             callback(new Error(`Not allowed by CORS: ${origin}`));
