@@ -9,6 +9,7 @@ import {
   ClipboardList,
   ArrowRight,
   RefreshCw,
+  Truck,
 } from "lucide-react";
 
 const STATUS_CONFIG = {
