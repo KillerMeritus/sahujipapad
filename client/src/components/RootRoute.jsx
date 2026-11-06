@@ -8,10 +8,17 @@ const RootRoute = () => {
 
   useEffect(() => {
     const checkAuth = async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        setAuthenticated(false);
+        setLoading(false);
+        return;
+      }
       try {
         await axiosInstance.get("/customers/me");
         setAuthenticated(true);
       } catch (err) {
+        localStorage.removeItem("token");
         setAuthenticated(false);
       } finally {
         setLoading(false);

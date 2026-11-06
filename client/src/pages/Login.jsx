@@ -25,7 +25,10 @@ const Login = () => {
     setLoader(true);
     setErr(null);
     try {
-      await axiosInstance.post("customers/login", formData);
+      const res = await axiosInstance.post("customers/login", formData);
+      if (res.data?.token) {
+        localStorage.setItem("token", res.data.token);
+      }
       dispatch(fetchCart());
       navigate("/home");
     } catch (error) {

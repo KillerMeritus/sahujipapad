@@ -12,12 +12,19 @@ const PrivateRoute = ({ children }) => {
 
   useEffect(() => {
     const checkAuth = async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        setAuthenticated(false);
+        setLoading(false);
+        return;
+      }
       try {
         await axiosInstance.get("/customers/me");
         setAuthenticated(true);
         dispatch(fetchCart());
         dispatch(fetchWishlist());
       } catch (err) {
+        localStorage.removeItem("token");
         setAuthenticated(false);
       } finally {
         setLoading(false);

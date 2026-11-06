@@ -117,14 +117,18 @@ const Home = () => {
   // Fetch customer profile & popular products
   useEffect(() => {
     const fetchData = async () => {
-      try {
-        // Customer profile
-        const customerRes = await axiosInstance.get("/customers/me");
-        setCustomer(customerRes.data.customer);
-      } catch (err) {
-        if (err.response?.status === 401) {
-          navigate("/login");
-          return;
+      const token = localStorage.getItem("token");
+      if (token) {
+        try {
+          // Customer profile
+          const customerRes = await axiosInstance.get("/customers/me");
+          setCustomer(customerRes.data.customer);
+        } catch (err) {
+          if (err.response?.status === 401) {
+            localStorage.removeItem("token");
+            navigate("/login");
+            return;
+          }
         }
       }
 

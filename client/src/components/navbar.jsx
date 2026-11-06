@@ -31,13 +31,15 @@ const Navbar = () => {
   const handleLogout = async () => {
     try {
       await axiosInstance.post("/customers/logout");
-      dispatch(resetCart());
-      navigate("/login");
     } catch (error) {
       console.error(
         "Logout failed:",
         error.response?.data?.message || error.message
       );
+    } finally {
+      localStorage.removeItem("token");
+      dispatch(resetCart());
+      navigate("/login");
     }
   };
 
