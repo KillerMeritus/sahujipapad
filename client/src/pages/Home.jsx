@@ -655,9 +655,9 @@ const Home = () => {
                 <div className="absolute bottom-4 left-4 bg-[#173B24] text-[#F8F1E2] p-3 rounded-xl border border-[#F3C43D]/40 shadow-lg">
                   <div className="flex items-center gap-2">
                     <Award size={18} className="text-[#F3C43D]" />
-                    <span className="font-serif font-bold text-sm text-white">40+ Years of Purity</span>
+                    <span className="font-serif font-bold text-sm text-white">Vidisha, Madhya Pradesh</span>
                   </div>
-                  <p className="text-[10.5px] text-[#F8F1E2]/70 mt-0.5">Four decades of authentic crunch</p>
+                  <p className="text-[10.5px] text-[#F8F1E2]/70 mt-0.5">Baraipura • Taste of Tradition</p>
                 </div>
               </div>
             </div>
@@ -665,20 +665,29 @@ const Home = () => {
             {/* Right Side: Narrative Composition */}
             <div className="lg:col-span-7 space-y-4">
               <span className="text-xs font-semibold tracking-wider uppercase text-[#C29013] block">
-                OUR HERITAGE & CRAFT
+                ABOUT US
               </span>
 
               <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#173B24] leading-tight">
-                Preserving the Authentic Royal Taste of Rajasthan
+                Bringing the Taste of Tradition to Your Table
               </h2>
 
               <p className="text-sm sm:text-base text-[#202820] font-medium leading-relaxed">
-                Founded in 1984 in the royal city of Bikaner, <strong>SAHU JI PAPAD</strong> was born from a singular conviction: real food needs pure ingredients, heirloom recipes, and sun-drying without haste.
+                At <strong>SAHU JI PAPAD</strong>, we believe that the simplest meals become special with the flavours we cherish. Rooted in the love for traditional Indian food, our business is dedicated to bringing papad that adds a familiar, delightful touch to everyday dining.
               </p>
 
               <p className="text-xs sm:text-sm text-[#737D8C] leading-relaxed">
-                Every batch begins with premium stone-ground moong and urad pulses, scented with pure hing (asafoetida) from the valleys, and laced with coarsely crushed black pepper. Hand-kneaded in small batches and sun-dried under sanitized conditions, each papad delivers that legendary royal crunch that completes every Indian meal.
+                Based in <strong>Baraipura, Vidisha, Madhya Pradesh</strong>, we are passionate about papad and the role it plays in Indian kitchens. Whether served alongside a home-cooked meal or enjoyed as a crispy snack, papad has a special place in our food culture.
               </p>
+
+              <div className="p-3.5 rounded-xl bg-[#F0E6D2]/60 border border-[#E7E0D2] space-y-1">
+                <span className="text-xs font-bold text-[#173B24] block uppercase tracking-wide">
+                  Signature Specialty Range
+                </span>
+                <p className="text-xs text-[#202820] leading-relaxed">
+                  Our range includes <strong>Moong Katran</strong> and <strong>Handmade Moong Papad</strong>, crafted for those who appreciate the timeless taste of traditional Indian papad.
+                </p>
+              </div>
 
               {/* Core Pillars */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
@@ -686,47 +695,51 @@ const Home = () => {
                   <span className="w-5 h-5 rounded-full bg-[#173B24] text-[#F3C43D] flex items-center justify-center text-[10px] shrink-0 font-bold">
                     ✓
                   </span>
-                  <span>100% Sun-Cured Crispiness</span>
+                  <span>Handmade Moong Papad & Moong Katran</span>
                 </div>
 
                 <div className="flex items-center gap-2.5 text-xs text-[#202820]">
                   <span className="w-5 h-5 rounded-full bg-[#173B24] text-[#F3C43D] flex items-center justify-center text-[10px] shrink-0 font-bold">
                     ✓
                   </span>
-                  <span>Zero Preservatives or Chemicals</span>
+                  <span>Pure & Traditional Indian Flavours</span>
                 </div>
 
                 <div className="flex items-center gap-2.5 text-xs text-[#202820]">
                   <span className="w-5 h-5 rounded-full bg-[#173B24] text-[#F3C43D] flex items-center justify-center text-[10px] shrink-0 font-bold">
                     ✓
                   </span>
-                  <span>Direct Rajasthani Spice Sourcing</span>
+                  <span>Clear Product Info & Honest Quality</span>
                 </div>
 
                 <div className="flex items-center gap-2.5 text-xs text-[#202820]">
                   <span className="w-5 h-5 rounded-full bg-[#173B24] text-[#F3C43D] flex items-center justify-center text-[10px] shrink-0 font-bold">
                     ✓
                   </span>
-                  <span>Air-tight Safety Moisture Packing</span>
+                  <span>Friendly & Trustworthy Support</span>
                 </div>
               </div>
 
+              <p className="text-xs font-serif italic text-[#173B24] pt-1">
+                "SAHU JI PAPAD — A Taste of Tradition, Made for Every Meal."
+              </p>
+
               {/* Action Buttons */}
-              <div className="pt-4 flex flex-wrap items-center gap-3">
+              <div className="pt-2 flex flex-wrap items-center gap-3">
                 <Link
                   to="/products"
                   className="px-6 py-2.5 bg-[#173B24] hover:bg-[#112d1b] text-white text-xs sm:text-sm font-semibold rounded-lg transition-colors flex items-center gap-2"
                 >
-                  <span>Explore All Collections</span>
+                  <span>Explore Our Papad Range</span>
                   <ArrowRight size={15} className="text-[#F3C43D]" />
                 </Link>
 
-                <a
-                  href="tel:+919876543210"
+                <Link
+                  to="/about"
                   className="px-5 py-2.5 border border-[#173B24] text-[#173B24] hover:bg-[#173B24] hover:text-white text-xs sm:text-sm font-medium rounded-lg transition-colors"
                 >
-                  Contact Factory Direct
-                </a>
+                  Read Full Story
+                </Link>
               </div>
             </div>
 

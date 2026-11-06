@@ -69,13 +69,13 @@ const Footer = () => {
                 SAHU JI <span className="text-[#F3C43D]">PAPAD</span>
               </span>
               <span className="text-xs tracking-wider uppercase text-[#F3C43D]/90 block mt-1">
-                Pure Taste • Royal Crunch • Authentic Desi
+                A Taste of Tradition • Made for Every Meal
               </span>
             </div>
             <p className="text-xs text-[#F8F1E2]/80 leading-relaxed">
-              Bringing royal Bikaneri and Marwari culinary tradition right to
-              your dining table. Handcrafted with traditional stone-ground spices
-              and natural sun-drying.
+              Rooted in the love for traditional Indian food. Bringing handmade
+              Moong Papad and crispy Moong Katran from Baraipura, Vidisha, Madhya Pradesh
+              straight to your family table.
             </p>
             <div className="pt-2">
               <span className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full bg-white/10 text-[#F3C43D] border border-[#F3C43D]/30">
@@ -102,14 +102,9 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <a href="#categories" className="hover:text-[#F3C43D] transition-colors">
-                  Shop by Variety
-                </a>
-              </li>
-              <li>
-                <a href="#about-us" className="hover:text-[#F3C43D] transition-colors">
-                  Our Traditional Heritage
-                </a>
+                <Link to="/about" className="hover:text-[#F3C43D] transition-colors">
+                  About Us (Our Story)
+                </Link>
               </li>
               <li>
                 <Link to="/orders" className="hover:text-[#F3C43D] transition-colors">
@@ -152,7 +147,7 @@ const Footer = () => {
               </li>
               <li className="flex items-start gap-2.5">
                 <MapPin size={15} className="text-[#F3C43D] shrink-0 mt-0.5" />
-                <span>Station Road, Heritage Food Market, Bikaner, Rajasthan 334001</span>
+                <span>Baraipura, Vidisha, Madhya Pradesh 464001</span>
               </li>
               <li className="flex items-center gap-2.5 text-[#F8F1E2]/60">
                 <Clock size={15} className="shrink-0" />

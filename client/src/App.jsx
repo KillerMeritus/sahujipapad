@@ -13,6 +13,7 @@ import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import OrderSuccess from "./pages/OrderSuccess";
 import Orders from "./pages/Orders";
+import About from "./pages/About";
 
 import PrivateRoute from "./components/PrivateRoute";
 import PublicRoute from "./components/PublicRoute";
@@ -64,6 +65,16 @@ function App() {
               element={
                 <ProtectedLayout>
                   <Home />
+                </ProtectedLayout>
+              }
+            />
+
+            {/* About Us */}
+            <Route
+              path="/about"
+              element={
+                <ProtectedLayout>
+                  <About />
                 </ProtectedLayout>
               }
             />

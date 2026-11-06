@@ -54,14 +54,14 @@ const Navbar = () => {
   const navLinks = [
     { label: "Home", path: "/home" },
     { label: "Products", path: "/products" },
-    { label: "About Us", path: "/home#about-us" },
+    { label: "About Us", path: "/about" },
     { label: "Cart", path: "/cart", badge: cartCount },
     { label: "Orders", path: "/orders" },
   ];
 
   const isActive = (path) => {
-    if (path.includes("#")) {
-      return location.pathname === "/home" && location.hash === "#about-us";
+    if (path === "/about") {
+      return location.pathname === "/about" || (location.pathname === "/home" && location.hash === "#about-us");
     }
     return location.pathname === path;
   };
