@@ -16,23 +16,38 @@ const app = express();
 // Trust reverse proxy (essential for Render/HTTPS cookies)
 app.set("trust proxy", 1);
 
-const allowedOrigins = [
+const defaultOrigins = [
     "http://localhost:5173",
     "http://localhost:3000",
-    ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',').map(url => url.trim().replace(/\/$/, "")) : [])
+    "https://sahujipapad.com",
+    "https://www.sahujipapad.com"
 ];
+
+const envOrigins = process.env.CLIENT_URL
+    ? process.env.CLIENT_URL.split(',').map(url => url.trim().replace(/\/$/, ""))
+    : [];
+
+const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins]));
+
+const isAllowedOrigin = (origin) => {
+    if (!origin) return true; // Allow requests with no origin (mobile, Postman, server webhooks like Shiprocket)
+    if (allowedOrigins.includes(origin)) return true;
+    if (origin.endsWith(".vercel.app")) return true;
+    if (origin === "https://sahujipapad.com" || origin === "https://www.sahujipapad.com" || origin.endsWith(".sahujipapad.com")) return true;
+    return false;
+};
 
 app.use(cors({
     origin: (origin, callback) => {
-        // Allow requests with no origin (mobile apps, Postman, server webhooks like Shiprocket)
-        // or allowedOrigins, or any Vercel domain (*.vercel.app)
-        if (!origin || allowedOrigins.includes(origin) || origin.endsWith(".vercel.app")) {
+        if (isAllowedOrigin(origin)) {
             callback(null, true);
         } else {
-            callback(new Error(`Not allowed by CORS: ${origin}`));
+            console.warn(`[CORS] Blocked request from origin: ${origin}`);
+            callback(null, false);
         }
     },
     credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "Cookie"],
     exposedHeaders: ["Set-Cookie"]
 }));
