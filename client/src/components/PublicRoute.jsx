@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { axiosInstance } from "../axiosCalls/axios";
 
 const PublicRoute = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
+  const [searchParams] = useSearchParams();
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -29,11 +30,17 @@ const PublicRoute = ({ children }) => {
   }, []);
 
   if (loading) {
-    return <div>Checking authentication...</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F8F1E2]">
+        <div className="w-10 h-10 border-4 border-[#173B24] border-t-[#F3C43D] rounded-full animate-spin"></div>
+      </div>
+    );
   }
 
+  const redirectTarget = searchParams.get("redirect") || "/home";
+
   return authenticated ? (
-    <Navigate to="/home" replace />
+    <Navigate to={redirectTarget} replace />
   ) : (
     children
   );

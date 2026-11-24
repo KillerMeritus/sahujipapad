@@ -1,13 +1,17 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { axiosInstance } from "../axiosCalls/axios";
 import { useDispatch } from "react-redux";
-import { fetchCart } from "../redux/cartSlice";
-import { Eye, EyeOff, LogIn, Sparkles } from "lucide-react";
+import { fetchCart, addToCart, updateCartQuantity } from "../redux/cartSlice";
+import { Eye, EyeOff, LogIn, Sparkles, ShoppingBag } from "lucide-react";
 
 const Login = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const [searchParams] = useSearchParams();
+
+  const redirect = searchParams.get("redirect") || "/home";
+  const intent = searchParams.get("intent");
 
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [loader, setLoader] = useState(false);
@@ -29,13 +33,44 @@ const Login = () => {
       if (res.data?.token) {
         localStorage.setItem("token", res.data.token);
       }
-      dispatch(fetchCart());
-      navigate("/home");
+
+      // Execute pending cart/purchase action if user clicked Add to Cart or Buy Now as a guest
+      const pendingActionStr = sessionStorage.getItem("pending_cart_action");
+      if (pendingActionStr) {
+        try {
+          const pendingAction = JSON.parse(pendingActionStr);
+          sessionStorage.removeItem("pending_cart_action");
+
+          if (pendingAction.productId) {
+            await dispatch(addToCart(pendingAction.productId));
+            if (pendingAction.quantity && pendingAction.quantity > 1) {
+              await dispatch(
+                updateCartQuantity({
+                  productId: pendingAction.productId,
+                  quantity: pendingAction.quantity,
+                })
+              );
+            }
+          }
+
+          if (pendingAction.buyNow) {
+            navigate("/checkout", { replace: true });
+            return;
+          }
+        } catch (storageErr) {
+          console.error("Pending cart action error:", storageErr);
+        }
+      }
+
+      await dispatch(fetchCart());
+      navigate(redirect, { replace: true });
     } catch (error) {
       setLoader(false);
       setErr(error.response?.data?.message || error.message || "Login failed. Please try again.");
     }
   };
+
+  const registerLink = `/register?redirect=${encodeURIComponent(redirect)}${intent ? `&intent=${encodeURIComponent(intent)}` : ""}`;
 
   return (
     <div className="min-h-screen bg-[#F8F1E2] flex items-center justify-center px-4 py-12">
@@ -64,10 +99,22 @@ const Login = () => {
           <div className="h-1 bg-gradient-to-r from-[#173B24] via-[#F3C43D] to-[#173B24]"></div>
 
           <div className="p-8">
-            <div className="text-center mb-7">
+            <div className="text-center mb-6">
               <h1 className="font-serif text-2xl font-bold text-[#173B24]">Welcome Back</h1>
               <p className="text-xs text-[#737D8C] mt-1">Sign in to continue your Sahu Ji Papad experience</p>
             </div>
+
+            {/* Context Notice for Guests attempting to buy/add-to-cart */}
+            {intent && (
+              <div className="mb-5 p-3.5 bg-amber-50/90 border border-[#F3C43D]/60 text-[#173B24] rounded-xl text-xs font-medium flex items-center gap-2.5 shadow-2xs">
+                <ShoppingBag size={18} className="text-[#C29013] shrink-0" />
+                <span>
+                  {intent === "buy"
+                    ? "Please sign in to proceed directly with your express purchase."
+                    : "Please sign in to add delicious papads to your cart and place your order."}
+                </span>
+              </div>
+            )}
 
             {/* Error Banner */}
             {err && (
@@ -154,7 +201,7 @@ const Login = () => {
             {/* Register Link */}
             <p className="text-center text-xs text-[#737D8C]">
               New to Sahu Ji Papad?{" "}
-              <Link to="/register" className="font-bold text-[#173B24] hover:text-[#C29013] transition underline underline-offset-2">
+              <Link to={registerLink} className="font-bold text-[#173B24] hover:text-[#C29013] transition underline underline-offset-2">
                 Create an Account
               </Link>
             </p>

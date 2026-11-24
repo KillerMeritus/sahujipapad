@@ -19,15 +19,23 @@ import PrivateRoute from "./components/PrivateRoute";
 import PublicRoute from "./components/PublicRoute";
 import Footer from "./components/Footer";
 
+// Universal Store Layout with Navbar & Footer for customer browsing
+const StoreLayout = ({ children }) => (
+  <div className="flex flex-col min-h-screen">
+    <Navbar />
+    <div className="flex-1 flex flex-col">
+      {children}
+    </div>
+    <Footer />
+  </div>
+);
+
+// Protected Layout: Only for user actions requiring login (Cart, Checkout, Orders)
 const ProtectedLayout = ({ children }) => (
   <PrivateRoute>
-    <div className="flex flex-col min-h-screen">
-      <Navbar />
-      <div className="flex-1 flex flex-col">
-        {children}
-      </div>
-      <Footer />
-    </div>
+    <StoreLayout>
+      {children}
+    </StoreLayout>
   </PrivateRoute>
 );
 
@@ -37,10 +45,44 @@ function App() {
       <div className="min-h-screen flex flex-col bg-[#F8F1E2] text-[#202820] selection:bg-[#F3C43D] selection:text-[#173B24]">
         <main className="flex-1 flex flex-col">
           <Routes>
-            {/* Root */}
+            {/* Root & Home - Accessible to all (Guests & Logged-in) */}
             <Route path="/" element={<RootRoute />} />
+            <Route
+              path="/home"
+              element={
+                <StoreLayout>
+                  <Home />
+                </StoreLayout>
+              }
+            />
 
-            {/* Public Routes */}
+            {/* Public Catalog & Brand Pages - Freely Browseable without Login */}
+            <Route
+              path="/products"
+              element={
+                <StoreLayout>
+                  <Products />
+                </StoreLayout>
+              }
+            />
+            <Route
+              path="/products/:id"
+              element={
+                <StoreLayout>
+                  <ProductDetails />
+                </StoreLayout>
+              }
+            />
+            <Route
+              path="/about"
+              element={
+                <StoreLayout>
+                  <About />
+                </StoreLayout>
+              }
+            />
+
+            {/* Authentication Routes for Guests */}
             <Route
               path="/register"
               element={
@@ -49,7 +91,6 @@ function App() {
                 </PublicRoute>
               }
             />
-
             <Route
               path="/login"
               element={
@@ -59,49 +100,7 @@ function App() {
               }
             />
 
-            {/* Home */}
-            <Route
-              path="/home"
-              element={
-                <ProtectedLayout>
-                  <Home />
-                </ProtectedLayout>
-              }
-            />
-
-            {/* About Us */}
-            <Route
-              path="/about"
-              element={
-                <ProtectedLayout>
-                  <About />
-                </ProtectedLayout>
-              }
-            />
-
-            {/* Products */}
-            <Route
-              path="/products"
-              element={
-                <ProtectedLayout>
-                  <Products />
-                </ProtectedLayout>
-              }
-            />
-
-            {/* Product Details */}
-            <Route
-              path="/products/:id"
-              element={
-                <ProtectedLayout>
-                  <ProductDetails />
-                </ProtectedLayout>
-              }
-            />
-
-
-
-            {/* Cart */}
+            {/* Protected Purchase & Account Routes - Login Required */}
             <Route
               path="/cart"
               element={
@@ -110,8 +109,6 @@ function App() {
                 </ProtectedLayout>
               }
             />
-
-            {/* Checkout */}
             <Route
               path="/checkout"
               element={
@@ -120,8 +117,6 @@ function App() {
                 </ProtectedLayout>
               }
             />
-
-            {/* Order Confirmation */}
             <Route
               path="/order-success/:id"
               element={
@@ -130,7 +125,6 @@ function App() {
                 </ProtectedLayout>
               }
             />
-
             <Route
               path="/orders/:id"
               element={
@@ -139,8 +133,6 @@ function App() {
                 </ProtectedLayout>
               }
             />
-
-            {/* My Orders List */}
             <Route
               path="/orders"
               element={

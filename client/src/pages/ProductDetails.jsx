@@ -169,6 +169,18 @@ const ProductDetails = () => {
 
   const handleAddToCart = async () => {
     if (addingToCart || product.stock === 0) return;
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      sessionStorage.setItem("pending_cart_action", JSON.stringify({
+        productId: product._id,
+        quantity,
+        buyNow: false
+      }));
+      navigate(`/login?redirect=${encodeURIComponent(`/products/${id}`)}&intent=cart`);
+      return;
+    }
+
     setAddingToCart(true);
     setCartSuccessMessage("");
 
@@ -190,6 +202,18 @@ const ProductDetails = () => {
 
   const handleBuyNow = async () => {
     if (buyingNow || product.stock === 0) return;
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      sessionStorage.setItem("pending_cart_action", JSON.stringify({
+        productId: product._id,
+        quantity,
+        buyNow: true
+      }));
+      navigate(`/login?redirect=${encodeURIComponent(`/checkout`)}&intent=buy`);
+      return;
+    }
+
     setBuyingNow(true);
 
     try {
@@ -198,7 +222,7 @@ const ProductDetails = () => {
         if (quantity > 1) {
           await dispatch(updateCartQuantity({ productId: product._id, quantity }));
         }
-        navigate("/cart");
+        navigate("/checkout");
       }
     } catch (err) {
       console.error(err);

@@ -1,11 +1,12 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { ShoppingBag, ArrowRight, Check } from "lucide-react";
 import { addToCart, selectCartItems } from "../redux/cartSlice";
 
 const ProductCard = ({ product }) => {
     const navigate = useNavigate();
+    const location = useLocation();
     const dispatch = useDispatch();
 
     const cartItems = useSelector(selectCartItems);
@@ -20,6 +21,17 @@ const ProductCard = ({ product }) => {
 
     const handleAddToCart = async () => {
         if (addingToCart || product.stock === 0) return;
+
+        const token = localStorage.getItem("token");
+        if (!token) {
+            sessionStorage.setItem("pending_cart_action", JSON.stringify({
+                productId: product._id,
+                quantity: 1
+            }));
+            const redirectUrl = `${location.pathname}${location.search}`;
+            navigate(`/login?redirect=${encodeURIComponent(redirectUrl)}&intent=cart`);
+            return;
+        }
 
         if (cartItem && cartItem.quantity >= product.stock) {
             setCartError("Reached maximum available stock");

@@ -1,10 +1,17 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import { axiosInstance } from "../axiosCalls/axios";
-import { Eye, EyeOff, UserPlus, Sparkles } from "lucide-react";
+import { fetchCart, addToCart, updateCartQuantity } from "../redux/cartSlice";
+import { Eye, EyeOff, UserPlus, Sparkles, ShoppingBag } from "lucide-react";
 
 const Register = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const [searchParams] = useSearchParams();
+
+  const redirect = searchParams.get("redirect") || "/home";
+  const intent = searchParams.get("intent");
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -27,8 +34,43 @@ const Register = () => {
     setLoader(true);
     setErr(null);
     try {
-      await axiosInstance.post("customers/register", formData);
-      navigate("/login");
+      const res = await axiosInstance.post("customers/register", formData);
+      if (res.data?.token) {
+        localStorage.setItem("token", res.data.token);
+
+        // Execute pending cart/purchase action if user clicked Add to Cart or Buy Now as a guest
+        const pendingActionStr = sessionStorage.getItem("pending_cart_action");
+        if (pendingActionStr) {
+          try {
+            const pendingAction = JSON.parse(pendingActionStr);
+            sessionStorage.removeItem("pending_cart_action");
+
+            if (pendingAction.productId) {
+              await dispatch(addToCart(pendingAction.productId));
+              if (pendingAction.quantity && pendingAction.quantity > 1) {
+                await dispatch(
+                  updateCartQuantity({
+                    productId: pendingAction.productId,
+                    quantity: pendingAction.quantity,
+                  })
+                );
+              }
+            }
+
+            if (pendingAction.buyNow) {
+              navigate("/checkout", { replace: true });
+              return;
+            }
+          } catch (storageErr) {
+            console.error("Pending cart action error:", storageErr);
+          }
+        }
+
+        await dispatch(fetchCart());
+        navigate(redirect, { replace: true });
+      } else {
+        navigate(`/login?redirect=${encodeURIComponent(redirect)}${intent ? `&intent=${encodeURIComponent(intent)}` : ""}`);
+      }
     } catch (error) {
       setLoader(false);
       setErr(error.response?.data?.message || error.message || "Registration failed. Please try again.");
@@ -39,6 +81,8 @@ const Register = () => {
     `w-full px-4 py-3 rounded-xl border text-[#202820] text-sm placeholder-[#B0A99A] bg-[#F8F1E2] focus:outline-none focus:ring-2 focus:ring-[#173B24]/20 transition ${
       hasError ? "border-red-400 bg-red-50" : "border-[#E7E0D2] focus:border-[#173B24]"
     }`;
+
+  const loginLink = `/login?redirect=${encodeURIComponent(redirect)}${intent ? `&intent=${encodeURIComponent(intent)}` : ""}`;
 
   return (
     <div className="min-h-screen bg-[#F8F1E2] flex items-center justify-center px-4 py-12">
@@ -66,10 +110,22 @@ const Register = () => {
           <div className="h-1 bg-gradient-to-r from-[#173B24] via-[#F3C43D] to-[#173B24]"></div>
 
           <div className="p-8">
-            <div className="text-center mb-7">
+            <div className="text-center mb-6">
               <h1 className="font-serif text-2xl font-bold text-[#173B24]">Create Account</h1>
               <p className="text-xs text-[#737D8C] mt-1">Join Sahu Ji Papad and start enjoying authentic flavours</p>
             </div>
+
+            {/* Context Notice for Guests attempting to buy/add-to-cart */}
+            {intent && (
+              <div className="mb-5 p-3.5 bg-amber-50/90 border border-[#F3C43D]/60 text-[#173B24] rounded-xl text-xs font-medium flex items-center gap-2.5 shadow-2xs">
+                <ShoppingBag size={18} className="text-[#C29013] shrink-0" />
+                <span>
+                  {intent === "buy"
+                    ? "Create an account to complete your express order."
+                    : "Create an account to add items to your cart and place orders."}
+                </span>
+              </div>
+            )}
 
             {/* Error Banner */}
             {err && (
@@ -191,7 +247,7 @@ const Register = () => {
             {/* Login Link */}
             <p className="text-center text-xs text-[#737D8C]">
               Already have an account?{" "}
-              <Link to="/login" className="font-bold text-[#173B24] hover:text-[#C29013] transition underline underline-offset-2">
+              <Link to={loginLink} className="font-bold text-[#173B24] hover:text-[#C29013] transition underline underline-offset-2">
                 Sign In
               </Link>
             </p>

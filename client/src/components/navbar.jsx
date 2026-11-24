@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import {
@@ -23,10 +23,37 @@ const Navbar = () => {
 
   const cartCount = useSelector(selectCartTotalCount);
 
-
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isLoggedIn, setIsLoggedIn] = useState(Boolean(localStorage.getItem("token")));
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        setIsLoggedIn(false);
+        setCurrentUser(null);
+        return;
+      }
+      try {
+        const res = await axiosInstance.get("/customers/me");
+        if (res.data?.customer) {
+          setCurrentUser(res.data.customer);
+          setIsLoggedIn(true);
+        }
+      } catch (err) {
+        if (err.response?.status === 401) {
+          localStorage.removeItem("token");
+          setIsLoggedIn(false);
+          setCurrentUser(null);
+        }
+      }
+    };
+
+    fetchUser();
+  }, [location.pathname]);
 
   const handleLogout = async () => {
     try {
@@ -38,6 +65,8 @@ const Navbar = () => {
       );
     } finally {
       localStorage.removeItem("token");
+      setIsLoggedIn(false);
+      setCurrentUser(null);
       dispatch(resetCart());
       navigate("/login");
     }
@@ -55,8 +84,8 @@ const Navbar = () => {
     { label: "Home", path: "/home" },
     { label: "Products", path: "/products" },
     { label: "About Us", path: "/about" },
-    { label: "Cart", path: "/cart", badge: cartCount },
-    { label: "Orders", path: "/orders" },
+    ...(isLoggedIn ? [{ label: "Orders", path: "/orders" }] : []),
+    { label: "Cart", path: "/cart", badge: isLoggedIn ? cartCount : 0 },
   ];
 
   const isActive = (path) => {
@@ -175,8 +204,6 @@ const Navbar = () => {
               />
             </form>
 
-
-
             {/* Shopping Cart Icon with badge */}
             <Link
               to="/cart"
@@ -184,49 +211,68 @@ const Navbar = () => {
               title="Shopping Cart"
             >
               <ShoppingBag size={20} />
-              {cartCount > 0 && (
+              {isLoggedIn && cartCount > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 bg-[#173B24] text-[#F3C43D] font-bold text-[10px] w-4.5 h-4.5 rounded-full flex items-center justify-center border border-[#F3C43D]">
                   {cartCount}
                 </span>
               )}
             </Link>
 
-            {/* Customer Account & Logout Dropdown */}
-            <div className="relative">
-              <button
-                onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                className="p-2 rounded-full text-[#173B24] hover:bg-[#F8F1E2] transition-colors flex items-center gap-1.5"
-                title="Account"
-              >
-                <User size={20} />
-              </button>
-
-              {userDropdownOpen && (
-                <div
-                  className="absolute right-0 mt-2 w-48 bg-[#FFFCF5] border border-[#E7E0D2] rounded-xl shadow-lg py-2 z-50 text-xs animate-in fade-in zoom-in-95 duration-150"
-                  onClick={() => setUserDropdownOpen(false)}
+            {/* Customer Account & Logout Dropdown (or Sign In button for guests) */}
+            {isLoggedIn ? (
+              <div className="relative">
+                <button
+                  onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                  className="px-3 py-1.5 rounded-full bg-[#F8F1E2] border border-[#E7E0D2] text-[#173B24] hover:border-[#173B24] transition-colors flex items-center gap-2 text-xs font-semibold"
+                  title="Account"
                 >
-                  <div className="px-4 py-2 border-b border-[#E7E0D2]">
-                    <p className="font-semibold text-[#173B24]">Customer Account</p>
-                    <p className="text-[11px] text-[#737D8C]">Manage orders & profile</p>
+                  <div className="w-5 h-5 rounded-full bg-[#173B24] text-[#F3C43D] flex items-center justify-center text-[10px] font-bold">
+                    {currentUser?.fullName?.charAt(0)?.toUpperCase() || "U"}
                   </div>
-                  <Link
-                    to="/orders"
-                    className="block px-4 py-2 text-[#202820] hover:bg-[#F8F1E2] transition-colors"
-                  >
-                    My Orders
-                  </Link>
+                  <span className="hidden sm:inline max-w-[90px] truncate">
+                    {currentUser?.fullName?.split(" ")[0] || "Account"}
+                  </span>
+                </button>
 
-                  <button
-                    onClick={handleLogout}
-                    className="w-full text-left px-4 py-2 text-red-700 hover:bg-red-50 transition-colors flex items-center gap-2 border-t border-[#E7E0D2] mt-1"
+                {userDropdownOpen && (
+                  <div
+                    className="absolute right-0 mt-2 w-48 bg-[#FFFCF5] border border-[#E7E0D2] rounded-xl shadow-lg py-2 z-50 text-xs animate-in fade-in zoom-in-95 duration-150"
+                    onClick={() => setUserDropdownOpen(false)}
                   >
-                    <LogOut size={13} />
-                    <span>Logout</span>
-                  </button>
-                </div>
-              )}
-            </div>
+                    <div className="px-4 py-2 border-b border-[#E7E0D2]">
+                      <p className="font-semibold text-[#173B24] truncate">
+                        {currentUser?.fullName || "Customer"}
+                      </p>
+                      <p className="text-[11px] text-[#737D8C] truncate">
+                        {currentUser?.email || currentUser?.phone || "Customer Account"}
+                      </p>
+                    </div>
+                    <Link
+                      to="/orders"
+                      className="block px-4 py-2 text-[#202820] hover:bg-[#F8F1E2] transition-colors"
+                    >
+                      My Orders
+                    </Link>
+
+                    <button
+                      onClick={handleLogout}
+                      className="w-full text-left px-4 py-2 text-red-700 hover:bg-red-50 transition-colors flex items-center gap-2 border-t border-[#E7E0D2] mt-1"
+                    >
+                      <LogOut size={13} />
+                      <span>Logout</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link
+                to={`/login?redirect=${encodeURIComponent(location.pathname + location.search)}`}
+                className="px-3.5 py-1.5 rounded-full bg-[#173B24] hover:bg-[#112d1b] text-[#F3C43D] text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors border border-[#F3C43D]/40"
+              >
+                <User size={13} />
+                <span>Sign In</span>
+              </Link>
+            )}
 
             {/* Mobile Menu Toggle Button */}
             <button
@@ -277,6 +323,45 @@ const Navbar = () => {
                   )}
                 </Link>
               ))}
+            </div>
+
+            {/* Mobile Auth action */}
+            <div className="pt-2 border-t border-[#E7E0D2]">
+              {isLoggedIn ? (
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-semibold text-[#173B24]">
+                      {currentUser?.fullName || "Account"}
+                    </p>
+                    <Link
+                      to="/orders"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="text-[11px] text-[#737D8C] hover:underline"
+                    >
+                      View My Orders
+                    </Link>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      handleLogout();
+                    }}
+                    className="text-xs text-red-700 font-medium px-3 py-1.5 rounded-md bg-red-50 hover:bg-red-100 flex items-center gap-1"
+                  >
+                    <LogOut size={12} />
+                    <span>Logout</span>
+                  </button>
+                </div>
+              ) : (
+                <Link
+                  to={`/login?redirect=${encodeURIComponent(location.pathname + location.search)}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full py-2.5 px-3 rounded-lg bg-[#173B24] text-[#F3C43D] font-semibold text-xs text-center flex items-center justify-center gap-1.5 shadow-xs"
+                >
+                  <User size={14} />
+                  <span>Sign In / Create Account</span>
+                </Link>
+              )}
             </div>
 
             <div className="pt-2 border-t border-[#E7E0D2] flex items-center justify-between">

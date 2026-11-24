@@ -126,8 +126,7 @@ const Home = () => {
         } catch (err) {
           if (err.response?.status === 401) {
             localStorage.removeItem("token");
-            navigate("/login");
-            return;
+            setCustomer(null);
           }
         }
       }
@@ -171,6 +170,18 @@ const Home = () => {
 
   const handleAddToCart = async (product) => {
     if (cartAddingId) return;
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      sessionStorage.setItem("pending_cart_action", JSON.stringify({
+        productId: product._id,
+        quantity: 1,
+        buyNow: false
+      }));
+      navigate(`/login?redirect=${encodeURIComponent("/home")}&intent=cart`);
+      return;
+    }
+
     setCartAddingId(product._id);
     try {
       await dispatch(addToCart(product._id));
