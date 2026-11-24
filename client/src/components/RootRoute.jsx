@@ -1,8 +1,6 @@
-import React from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 
-const RootRoute = () => {
-  return <Navigate to="/home" replace />;
-};
-
-export default RootRoute;
+export default function RootRoute() {
+  const { state } = useLocation();
+  return <Navigate to="/home" replace state={state} />;
+}

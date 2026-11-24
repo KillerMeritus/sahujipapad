@@ -3,7 +3,8 @@ import {
     createProduct,
     getProducts,
     getProduct,
-    updateProduct
+    updateProduct,
+    deleteProduct
 } from "../controllers/product.controllers.js";
 import { uploadSingleImage } from "../middleware/upload.middleware.js";
 import adminMiddleware from "../middleware/admin.middleware.js";
@@ -15,5 +16,7 @@ productsRoutes.get('/', getProducts);
 productsRoutes.get('/:id', getProduct);
 productsRoutes.put('/:id', adminMiddleware, uploadSingleImage, updateProduct);
 productsRoutes.patch('/:id', adminMiddleware, uploadSingleImage, updateProduct);
+
+productsRoutes.delete('/:id', adminMiddleware, deleteProduct);
 
 export default productsRoutes;

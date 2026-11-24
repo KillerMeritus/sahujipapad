@@ -27,6 +27,7 @@ const orderSchema = new mongoose.Schema(
           type: Number,
           required: true
         },
+        packSize: String,
         image: {
           type: String
         }
@@ -84,7 +85,10 @@ const orderSchema = new mongoose.Schema(
       type: String
     },
 
+    courierNotes: { type: String, maxlength: 1000 },
+    dispatchStartedAt: { type: Date, select: false },
     shiprocket: {
+      simulated: Boolean,
       orderId: { type: String },
       shipmentId: { type: String },
       awbCode: { type: String },

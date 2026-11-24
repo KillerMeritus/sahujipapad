@@ -1,8 +1,9 @@
 import dotenv from "dotenv";
+import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
 import customerModel from "../model/customer.model.js";
 
-dotenv.config();
+dotenv.config({ path: fileURLToPath(new URL("../.env", import.meta.url)) });
 
 const email = process.argv[2] || process.env.ADMIN_EMAIL;
 if (!email) {
@@ -13,7 +14,7 @@ if (!email) {
 try {
   await mongoose.connect(process.env.dbUrl);
   const customer = await customerModel.findOneAndUpdate(
-    { email: email.trim().toLowerCase() },
+    { email: email.trim() },
     { $set: { role: "admin" } },
     { new: true }
   );

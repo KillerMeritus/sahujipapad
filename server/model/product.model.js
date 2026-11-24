@@ -23,6 +23,7 @@ const productSchema = mongoose.Schema({
         required: true
     },
 
+    archivedAt: Date,
     stock : {
         type:Number,
         required : true,

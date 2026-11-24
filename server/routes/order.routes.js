@@ -1,4 +1,6 @@
 import express from "express";
+import adminMiddleware from "../middleware/admin.middleware.js";
+import { listOrders, updateOrderStatus, getStats } from "../controllers/admin-orders.controllers.js";
 import authMiddleware from "../middleware/auth.middleware.js";
 import {
     createPaymentOrder,
@@ -31,11 +33,15 @@ orderRoutes.post("/verify-payment", authMiddleware, verifyPayment);
 // GET /orders - List authenticated customer orders
 orderRoutes.get("/", authMiddleware, getUserOrders);
 
+orderRoutes.get("/admin/all", adminMiddleware, listOrders);
+orderRoutes.get("/admin/stats", adminMiddleware, getStats);
+orderRoutes.patch("/admin/:id/status", adminMiddleware, updateOrderStatus);
+
 // GET /orders/:id/track - Real-time Shiprocket shipment tracking
 orderRoutes.get("/:id/track", authMiddleware, getOrderTracking);
 
 // POST /orders/:id/dispatch-shiprocket - Manual or automated dispatch trigger
-orderRoutes.post("/:id/dispatch-shiprocket", authMiddleware, dispatchOrderToShiprocket);
+orderRoutes.post("/:id/dispatch-shiprocket", adminMiddleware, dispatchOrderToShiprocket);
 
 // GET /orders/:id - Get single order details
 orderRoutes.get("/:id", authMiddleware, getOrderById);

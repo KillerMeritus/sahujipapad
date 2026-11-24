@@ -1,8 +1,15 @@
+import mongoose from "mongoose";
 import productModel from "../model/product.model.js";
+
+const productFields = (body) => {
+    const fields = ["name", "description", "price", "category", "image", "stock"];
+    return Object.fromEntries(fields.filter(key => body?.[key] !== undefined)
+        .map(key => [key, body[key]]));
+};
 
 const createProduct = async (req, res) => {
     try {
-        const productData = { ...req.body };
+        const productData = productFields(req.body);
 
         if (req.file) {
             productData.image = req.file.path || req.file.secure_url;
@@ -34,7 +41,7 @@ const createProduct = async (req, res) => {
 
 const updateProduct = async (req, res) => {
     try {
-        const updateData = { ...req.body };
+        const updateData = productFields(req.body);
 
         if (req.file) {
             updateData.image = req.file.path || req.file.secure_url;
@@ -48,8 +55,8 @@ const updateProduct = async (req, res) => {
             updateData.stock = Number(updateData.stock);
         }
 
-        const product = await productModel.findByIdAndUpdate(
-            req.params.id,
+        const product = await productModel.findOneAndUpdate(
+            { _id: req.params.id, archivedAt: null },
             updateData,
             { new: true, runValidators: true }
         );
@@ -71,7 +78,7 @@ const updateProduct = async (req, res) => {
 
 const getProducts = async (req, res) => {
     try {
-        const filter = {};
+        const filter = { archivedAt: null };
 
         const { search, category , sort } = req.query;
 
@@ -109,7 +116,7 @@ const getProducts = async (req, res) => {
 
 const getProduct = async (req, res) => {
     try {
-        const product = await productModel.findById(req.params.id);
+        const product = await productModel.findOne({ _id: req.params.id, archivedAt: null });
 
         if (!product) {
             return res.status(404).json({
@@ -125,4 +132,16 @@ const getProduct = async (req, res) => {
     }
 };
 
-export { createProduct, getProducts, getProduct, updateProduct };
+const deleteProduct = async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({ message: "Invalid product ID" });
+    }
+
+    const product = await productModel.findByIdAndUpdate(req.params.id, {
+        $set: { archivedAt: new Date(), stock: 0 }
+    });
+    if (!product) return res.status(404).json({ message: "Product not found" });
+    return res.sendStatus(204);
+};
+
+export { createProduct, getProducts, getProduct, updateProduct, deleteProduct };

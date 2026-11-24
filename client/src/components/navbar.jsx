@@ -85,6 +85,7 @@ const Navbar = () => {
     { label: "Products", path: "/products" },
     { label: "About Us", path: "/about" },
     ...(isLoggedIn ? [{ label: "Orders", path: "/orders" }] : []),
+    ...(currentUser?.role === "admin" ? [{ label: "Admin", path: "/admin" }] : []),
     { label: "Cart", path: "/cart", badge: isLoggedIn ? cartCount : 0 },
   ];
 
