@@ -47,7 +47,8 @@ const register = async (req,res)=>{
             id: customer._id,
             fullName: customer.fullName,
             email: customer.email,
-            phone: customer.phone
+            phone: customer.phone,
+            role: customer.role
         }
     })
 
