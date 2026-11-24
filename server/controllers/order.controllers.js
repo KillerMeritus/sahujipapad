@@ -65,7 +65,7 @@ export const createPaymentOrder = async (req, res) => {
             // Always fetch current price & stock from DB — do NOT trust frontend values
             const product = await productModel.findById(productId);
 
-            if (!product) {
+            if (!product || product.archivedAt) {
                 return res.status(404).json({
                     success: false,
                     message: `Product with ID ${productId} no longer exists`
@@ -90,7 +90,8 @@ export const createPaymentOrder = async (req, res) => {
                 name: product.name,
                 price: itemPrice,
                 quantity: cartItem.quantity,
-                image: product.image
+                image: product.image,
+                packSize: product.packSize || product.name.match(/\b\d+(?:\.\d+)?\s*(?:kg|g)\b/i)?.[0]
             });
         }
 
@@ -180,7 +181,7 @@ export const verifyPayment = async (req, res) => {
             ? { _id: orderId, user: customer._id }
             : { razorpayOrderId: razorpay_order_id, user: customer._id };
 
-        const order = await orderModel.findOne(query);
+        let order = await orderModel.findOne(query);
 
         if (!order) {
             return res.status(404).json({
@@ -223,7 +224,7 @@ export const verifyPayment = async (req, res) => {
 
         // Reduce product stock
         for (const item of order.items) {
-            await productModel.findByIdAndUpdate(item.product, {
+            await productModel.findOneAndUpdate({ _id: item.product, archivedAt: null }, {
                 $inc: { stock: -item.quantity }
             });
         }
@@ -232,25 +233,11 @@ export const verifyPayment = async (req, res) => {
         customer.cart = [];
         await customer.save();
 
-        // 7. Automatic Shiprocket Order Creation & AWB Assignment
+        // Try automatic dispatch. An administrator can retry from the order page.
         try {
-            const shiprocketResult = await createShiprocketOrder(order, customer);
-            if (shiprocketResult && shiprocketResult.success) {
-                order.shiprocket = {
-                    orderId: String(shiprocketResult.orderId || ""),
-                    shipmentId: String(shiprocketResult.shipmentId || ""),
-                    awbCode: shiprocketResult.awbCode || "",
-                    courierName: shiprocketResult.courierName || "Shiprocket Express",
-                    courierCompanyId: shiprocketResult.courierCompanyId || null,
-                    status: shiprocketResult.status || "CONFIRMED",
-                    trackingUrl: shiprocketResult.trackingUrl || "",
-                    etd: shiprocketResult.etd || "2-3 business days"
-                };
-                order.status = "CONFIRMED";
-                await order.save();
-            }
-        } catch (shiprocketErr) {
-            console.error("Non-blocking Shiprocket order registration error:", shiprocketErr.message);
+            order = await dispatchShipment(order._id, customer) ?? order;
+        } catch (error) {
+            console.error("Shiprocket order registration failed:", error.message);
         }
 
         return res.status(200).json({
@@ -396,56 +383,72 @@ export const getOrderTracking = async (req, res) => {
     }
 };
 
-// 7. Manually or Re-dispatch Order to Shiprocket (POST /orders/:id/dispatch-shiprocket)
-export const dispatchOrderToShiprocket = async (req, res) => {
+const dispatchableStatuses = ["PLACED", "CONFIRMED", "PROCESSING"];
+
+const dispatchShipment = async (id, customer) => {
+    const live = Boolean(process.env.SHIPROCKET_EMAIL && process.env.SHIPROCKET_PASSWORD);
+    const unsent = [{ "shiprocket.orderId": { $in: [null, ""] } }];
+    if (live) unsent.push({ "shiprocket.awbCode": /^SR-AWB-DEL-/ });
+    const order = await orderModel.findOneAndUpdate({
+        _id: id,
+        status: { $in: dispatchableStatuses },
+        paymentStatus: "PAID",
+        $or: unsent,
+        dispatchStartedAt: null
+    }, { $set: { dispatchStartedAt: new Date() } });
+    if (!order) return null;
+
     try {
-        const { id } = req.params;
-        const customer = req.customer;
-
-        const order = await orderModel.findOne({
-            _id: id,
-            user: customer._id
-        });
-
-        if (!order) {
-            return res.status(404).json({
-                success: false,
-                message: "Order not found"
-            });
+        const result = await createShiprocketOrder(order, customer);
+        if (live && result?.mode !== "live") {
+            throw new Error("Shiprocket could not create a live shipment. Check the connection and try again.");
+        }
+        if (!result?.success || !result.orderId) {
+            throw new Error(result?.message || "Shiprocket did not return an order ID");
         }
 
-        const shiprocketResult = await createShiprocketOrder(order, customer);
-        if (shiprocketResult && shiprocketResult.success) {
-            order.shiprocket = {
-                orderId: String(shiprocketResult.orderId || ""),
-                shipmentId: String(shiprocketResult.shipmentId || ""),
-                awbCode: shiprocketResult.awbCode || "",
-                courierName: shiprocketResult.courierName || "Shiprocket Express",
-                courierCompanyId: shiprocketResult.courierCompanyId || null,
-                status: shiprocketResult.status || "CONFIRMED",
-                trackingUrl: shiprocketResult.trackingUrl || "",
-                etd: shiprocketResult.etd || "2-3 business days"
-            };
-            order.status = "CONFIRMED";
-            await order.save();
-
-            return res.status(200).json({
-                success: true,
-                message: "Order registered on Shiprocket logistics network successfully",
-                shiprocket: order.shiprocket
-            });
-        }
-
-        return res.status(400).json({
-            success: false,
-            message: shiprocketResult?.message || "Failed to register order on Shiprocket"
-        });
+        return await orderModel.findByIdAndUpdate(id, {
+            $set: {
+                status: "CONFIRMED",
+                shiprocket: {
+                    orderId: String(result.orderId),
+                    shipmentId: String(result.shipmentId || ""),
+                    awbCode: result.awbCode,
+                    courierName: result.courierName,
+                    courierCompanyId: result.courierCompanyId,
+                    status: result.status || "CONFIRMED",
+                    trackingUrl: result.trackingUrl,
+                    etd: result.etd,
+                    simulated: result.mode === "simulated"
+                }
+            },
+            $unset: { dispatchStartedAt: "" }
+        }, { new: true });
     } catch (error) {
-        return res.status(500).json({
-            success: false,
-            message: "Error registering order on Shiprocket",
-            error: error.message
-        });
+        await orderModel.updateOne({ _id: id }, { $unset: { dispatchStartedAt: "" } });
+        throw error;
+    }
+};
+
+export const dispatchOrderToShiprocket = async (req, res) => {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+        return res.status(400).json({ message: "Invalid order ID" });
+    }
+
+    const order = await orderModel.findById(id).populate("user", "email");
+    if (!order) return res.status(404).json({ message: "Order not found" });
+
+    try {
+        const dispatched = await dispatchShipment(id, order.user);
+        if (!dispatched) {
+            return res.status(409).json({
+                message: "Order is unpaid, already registered, or unavailable for dispatch"
+            });
+        }
+        return res.json({ success: true, order: dispatched, shiprocket: dispatched.shiprocket });
+    } catch (error) {
+        return res.status(502).json({ message: error.message });
     }
 };
 

@@ -3,16 +3,20 @@ import {
     createProduct,
     getProducts,
     getProduct,
-    updateProduct
+    updateProduct,
+    deleteProduct
 } from "../controllers/product.controllers.js";
 import { uploadSingleImage } from "../middleware/upload.middleware.js";
+import adminMiddleware from "../middleware/admin.middleware.js";
 
 const productsRoutes = express.Router();
 
-productsRoutes.post('/', uploadSingleImage, createProduct);
+productsRoutes.post('/', adminMiddleware, uploadSingleImage, createProduct);
 productsRoutes.get('/', getProducts);
 productsRoutes.get('/:id', getProduct);
-productsRoutes.put('/:id', uploadSingleImage, updateProduct);
-productsRoutes.patch('/:id', uploadSingleImage, updateProduct);
+productsRoutes.put('/:id', adminMiddleware, uploadSingleImage, updateProduct);
+productsRoutes.patch('/:id', adminMiddleware, uploadSingleImage, updateProduct);
+
+productsRoutes.delete('/:id', adminMiddleware, deleteProduct);
 
 export default productsRoutes;

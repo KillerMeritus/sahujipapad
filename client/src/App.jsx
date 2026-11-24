@@ -1,5 +1,10 @@
 import React from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import AdminRoute from "./components/AdminRoute";
+import AdminLayout from "./pages/admin/AdminLayout";
+import Dashboard from "./pages/admin/Dashboard";
+import AdminProducts from "./pages/admin/AdminProducts";
+import AdminOrders from "./pages/admin/AdminOrders";
+import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 
 import Home from "./pages/Home";
 import Register from "./pages/Register";
@@ -20,15 +25,19 @@ import PublicRoute from "./components/PublicRoute";
 import Footer from "./components/Footer";
 
 // Universal Store Layout with Navbar & Footer for customer browsing
-const StoreLayout = ({ children }) => (
-  <div className="flex flex-col min-h-screen">
-    <Navbar />
-    <div className="flex-1 flex flex-col">
-      {children}
+const StoreLayout = ({ children }) => {
+  const { state } = useLocation();
+  return (
+    <div className="flex flex-col min-h-screen">
+      <Navbar />
+      {state?.notice && <p role="alert" className="bg-red-100 px-5 py-3 text-center text-red-900">{state.notice}</p>}
+      <div className="flex-1 flex flex-col">
+        {children}
+      </div>
+      <Footer />
     </div>
-    <Footer />
-  </div>
-);
+  );
+};
 
 // Protected Layout: Only for user actions requiring login (Cart, Checkout, Orders)
 const ProtectedLayout = ({ children }) => (
@@ -45,6 +54,13 @@ function App() {
       <div className="min-h-screen flex flex-col bg-[#F8F1E2] text-[#202820] selection:bg-[#F3C43D] selection:text-[#173B24]">
         <main className="flex-1 flex flex-col">
           <Routes>
+            <Route path="/admin" element={<AdminRoute />}>
+              <Route element={<AdminLayout />}>
+                <Route index element={<Dashboard />} />
+                <Route path="products" element={<AdminProducts />} />
+                <Route path="orders" element={<AdminOrders />} />
+              </Route>
+            </Route>
             {/* Root & Home - Accessible to all (Guests & Logged-in) */}
             <Route path="/" element={<RootRoute />} />
             <Route

@@ -47,7 +47,8 @@ const register = async (req,res)=>{
             id: customer._id,
             fullName: customer.fullName,
             email: customer.email,
-            phone: customer.phone
+            phone: customer.phone,
+            role: customer.role
         }
     })
 
@@ -89,7 +90,8 @@ const login = async (req,res)=>{
             id: customer._id,
             fullName: customer.fullName,
             email: customer.email,
-            phone: customer.phone
+            phone: customer.phone,
+            role: customer.role
         }
     });
 
@@ -103,7 +105,7 @@ const login = async (req,res)=>{
 
 const getMe = async (req, res) => {
     return res.status(200).json({ 
-    customer : req.customer
+    customer: { ...req.customer.toObject(), password: undefined, role: req.customer.role }
     });
 };
 
