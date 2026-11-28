@@ -438,16 +438,20 @@ const OrderSuccess = () => {
                   <span>Item Subtotal</span>
                   <span className="font-semibold text-[#202820]">
                     ₹{(
-                      order.items?.reduce((sum, it) => sum + (it.price || 0) * it.quantity, 0) || order.totalAmount
+                      order.itemSubtotal ?? order.totalAmount
                     ).toLocaleString("en-IN")}
                   </span>
                 </div>
-                <div className="flex justify-between text-[#737D8C]">
-                  <span>Delivery Charges</span>
-                  <span className="font-semibold text-emerald-700">FREE</span>
-                </div>
+                {order.deliveryFee != null && (
+                  <div className="flex justify-between text-[#737D8C]">
+                    <span>Delivery Charges</span>
+                    <span className="font-semibold text-[#202820]">
+                      {order.deliveryFee === 0 ? "FREE" : `₹${order.deliveryFee.toLocaleString("en-IN")}`}
+                    </span>
+                  </div>
+                )}
                 <div className="pt-2 border-t border-[#E7E0D2] flex justify-between items-baseline text-sm">
-                  <span className="font-bold text-[#173B24]">Total Amount Paid</span>
+                  <span className="font-bold text-[#173B24]">{order.paymentStatus === "PAID" ? "Total Amount Paid" : "Order Total"}</span>
                   <span className="text-xl font-extrabold text-[#173B24]">
                     ₹{(order.totalAmount || 0).toLocaleString("en-IN")}
                   </span>

@@ -62,6 +62,12 @@ function OrderDetails({ order, onClose, onChange }) {
             <span>{money(item.quantity * item.price)}</span>
           </li>)}
         </ul>
+        {order.deliveryFee != null && (
+          <div className="mt-2 text-right text-sm text-stone-600">
+            <p>Item subtotal {money(order.itemSubtotal)}</p>
+            <p>Delivery fee {money(order.deliveryFee)}</p>
+          </div>
+        )}
         <p className="mt-2 text-right font-semibold">Total {money(order.totalAmount)}</p>
       </section>
       <section className="mb-5 text-sm">

@@ -25,7 +25,7 @@ import {
   Sparkles,
 } from "lucide-react";
 
-const FREE_DELIVERY_THRESHOLD = 499;
+import { deliveryPricing } from "../utils/deliveryPricing";
 
 const Checkout = () => {
   const navigate = useNavigate();
@@ -34,8 +34,7 @@ const Checkout = () => {
   const subtotal = useSelector(selectCartSubtotal);
   const totalCount = useSelector(selectCartTotalCount);
 
-  const deliveryCharges = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : 60;
-  const total = subtotal + deliveryCharges;
+  const { deliveryCharges, total, totalPaise } = deliveryPricing(subtotal);
 
   const [shippingDetails, setShippingDetails] = useState({
     fullName: "",
@@ -127,6 +126,7 @@ const Checkout = () => {
     setFormError("");
     try {
       const payload = {
+        expectedTotalPaise: totalPaise,
         shippingAddress: {
           fullName: shippingDetails.fullName.trim(),
           phone: shippingDetails.phone.trim(),
@@ -139,6 +139,10 @@ const Checkout = () => {
       const response = await axiosInstance.post("/orders/create-payment-order", payload);
       if (response.data.success) {
         const { order, razorpayOrderId, amount, currency, key } = response.data;
+        if (amount !== totalPaise) {
+          dispatch(fetchCart());
+          throw new Error("The payment amount differs from your checkout total. Refresh the page and review your cart.");
+        }
         const completeVerification = async (paymentDetails) => {
           try {
             const verifyRes = await axiosInstance.post("/orders/verify-payment", {
@@ -179,6 +183,7 @@ const Checkout = () => {
         rzp.open();
       }
     } catch (err) {
+      if (err.response?.status === 409) dispatch(fetchCart());
       setFormError(err.response?.data?.message || err.message || "Failed to place order. Please try again.");
       setIsSubmitting(false);
     }
