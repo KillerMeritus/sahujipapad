@@ -25,7 +25,7 @@ import {
   fetchCart,
 } from "../redux/cartSlice";
 
-const FREE_DELIVERY_THRESHOLD = 499;
+import { deliveryPricing, FREE_DELIVERY_THRESHOLD } from "../utils/deliveryPricing";
 
 const Cart = () => {
   const navigate = useNavigate();
@@ -39,8 +39,7 @@ const Cart = () => {
 
   const [actionLoadingId, setActionLoadingId] = useState(null);
 
-  const deliveryCharges = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : 60;
-  const total = subtotal + deliveryCharges;
+  const { deliveryCharges, total } = deliveryPricing(subtotal);
   const remainingForFree = FREE_DELIVERY_THRESHOLD - subtotal;
 
   const handleQuantityChange = async (productId, newQuantity, currentStock) => {

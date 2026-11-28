@@ -16,7 +16,7 @@ export const createPaymentOrder = async (req, res) => {
             return res.status(503).json({ message: "Payments are temporarily unavailable" });
         }
         const customer = req.customer;
-        const { shippingAddress } = req.body ?? {};
+        const { shippingAddress, expectedTotalPaise } = req.body ?? {};
 
         // 1. Validate shipping address
         if (!shippingAddress) {
@@ -46,7 +46,7 @@ export const createPaymentOrder = async (req, res) => {
 
         // 3. Load latest product data, verify existence & stock, build snapshot
         const orderItems = [];
-        let totalAmount = 0;
+        let subtotal = 0;
 
         for (const cartItem of customer.cart) {
             const productId = cartItem.product?._id || cartItem.product;
@@ -79,7 +79,7 @@ export const createPaymentOrder = async (req, res) => {
 
             const itemPrice = product.price;
             const itemTotal = itemPrice * cartItem.quantity;
-            totalAmount += itemTotal;
+            subtotal += itemTotal;
 
             // Build snapshot
             orderItems.push({
@@ -93,7 +93,20 @@ export const createPaymentOrder = async (req, res) => {
             });
         }
 
-        // 4. Create pending ShopKart order
+        // Calculate the payable amount from current database prices.
+        const subtotalPaise = Math.round(subtotal * 100);
+        const deliveryFeePaise = subtotalPaise >= 49900 ? 0 : 6000;
+        const amountInPaise = subtotalPaise + deliveryFeePaise;
+        if (!Number.isSafeInteger(amountInPaise) || subtotalPaise <= 0) {
+            return res.status(400).json({ message: "Invalid order amount" });
+        }
+        if (expectedTotalPaise !== undefined && expectedTotalPaise !== amountInPaise) {
+            return res.status(409).json({
+                message: "Your cart total changed. Review the updated total before paying."
+            });
+        }
+
+        // Create the pending order with the pricing that will be charged.
         const newOrder = new orderModel({
             user: customer._id,
             items: orderItems,
@@ -105,16 +118,13 @@ export const createPaymentOrder = async (req, res) => {
                 state,
                 pincode
             },
-            totalAmount,
+            itemSubtotal: subtotalPaise / 100,
+            deliveryFee: deliveryFeePaise / 100,
+            totalAmount: amountInPaise / 100,
             paymentMode: config.mode,
             paymentStatus: "PENDING",
             status: "PENDING_PAYMENT"
         });
-
-        const amountInPaise = Math.round(totalAmount * 100);
-        if (!Number.isSafeInteger(amountInPaise) || amountInPaise <= 0) {
-            return res.status(400).json({ message: "Invalid order amount" });
-        }
 
         let gatewayOrder;
         try {

@@ -62,6 +62,8 @@ const orderSchema = new mongoose.Schema(
       }
     },
 
+    itemSubtotal: { type: Number, min: 0 },
+    deliveryFee: { type: Number, min: 0 },
     totalAmount: {
       type: Number,
       required: true
