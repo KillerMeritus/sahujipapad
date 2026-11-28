@@ -1,10 +1,10 @@
 import express from "express";
 import adminMiddleware from "../middleware/admin.middleware.js";
 import { listOrders, updateOrderStatus, getStats } from "../controllers/admin-orders.controllers.js";
+import { verifyPayment } from "../controllers/payment.controllers.js";
 import authMiddleware from "../middleware/auth.middleware.js";
 import {
     createPaymentOrder,
-    verifyPayment,
     getUserOrders,
     getOrderById,
     checkDeliveryServiceability,

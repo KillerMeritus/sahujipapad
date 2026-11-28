@@ -6,7 +6,7 @@ import {
   selectCartItems,
   selectCartSubtotal,
   selectCartTotalCount,
-  resetCart,
+  fetchCart,
 } from "../redux/cartSlice";
 import {
   Home,
@@ -118,7 +118,11 @@ const Checkout = () => {
 
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
-    if (!validateForm()) return;
+    if (isSubmitting || !validateForm()) return;
+    if (!window.Razorpay) {
+      setFormError("Payment checkout could not load. Refresh this page and try again.");
+      return;
+    }
     setIsSubmitting(true);
     setFormError("");
     try {
@@ -144,42 +148,35 @@ const Checkout = () => {
               orderId: order._id,
             });
             if (verifyRes.data.success) {
-              dispatch(resetCart());
-              navigate(`/order-success/${order._id}`);
+              dispatch(fetchCart());
+              navigate(`/order-success/${order._id}`, { replace: true });
+            } else {
+              navigate(`/orders/${order._id}`, { replace: true });
             }
-          } catch (verifyError) {
-            setFormError(verifyError.response?.data?.message || "Payment verification failed.");
+          } catch {
+            navigate(`/orders/${order._id}`, { replace: true });
           } finally {
             setIsSubmitting(false);
           }
         };
-        if (window.Razorpay && key && !key.includes("mock")) {
-          const options = {
-            key,
-            amount,
-            currency: currency || "INR",
-            name: "Sahu Ji Papad",
-            description: `Order #${order._id.slice(-6)}`,
-            order_id: razorpayOrderId,
-            prefill: { name: shippingDetails.fullName.trim(), contact: shippingDetails.phone.trim() },
-            theme: { color: "#173B24" },
-            handler: (paymentResponse) => completeVerification(paymentResponse),
-            modal: { ondismiss: () => setIsSubmitting(false) },
-          };
-          const rzp = new window.Razorpay(options);
-          rzp.on("payment.failed", () => {
-            setFormError("Payment failed. Please try again.");
-            setIsSubmitting(false);
-          });
-          rzp.open();
-        } else {
-          const simPaymentId = `pay_sim_${Date.now()}`;
-          await completeVerification({
-            razorpay_order_id: razorpayOrderId,
-            razorpay_payment_id: simPaymentId,
-            razorpay_signature: "simulated_signature",
-          });
-        }
+        const options = {
+          key,
+          amount,
+          currency: currency || "INR",
+          name: "Sahu Ji Papad",
+          description: `Order #${order._id.slice(-6)}`,
+          order_id: razorpayOrderId,
+          prefill: { name: shippingDetails.fullName.trim(), contact: shippingDetails.phone.trim() },
+          theme: { color: "#173B24" },
+          handler: (paymentResponse) => completeVerification(paymentResponse),
+          modal: { ondismiss: () => setIsSubmitting(false) },
+        };
+        const rzp = new window.Razorpay(options);
+        rzp.on("payment.failed", () => {
+          setFormError("Payment failed. Please try again.");
+          setIsSubmitting(false);
+        });
+        rzp.open();
       }
     } catch (err) {
       setFormError(err.response?.data?.message || err.message || "Failed to place order. Please try again.");
