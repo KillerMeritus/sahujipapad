@@ -1,6 +1,5 @@
 import mongoose from "mongoose";
-import crypto from "crypto";
-import Razorpay from "razorpay";
+import { getRazorpayConfig, isRazorpayOrderId, razorpayClient } from "../services/razorpay.service.js";
 import orderModel from "../model/order.model.js";
 import productModel from "../model/product.model.js";
 import {
@@ -9,18 +8,15 @@ import {
     trackShipment
 } from "../services/shiprocket.service.js";
 
-// Helper to initialize Razorpay instance
-const getRazorpayInstance = () => {
-    const key_id = process.env.RAZORPAY_KEY_ID || "rzp_test_defaultKeyId";
-    const key_secret = process.env.RAZORPAY_KEY_SECRET || "defaultSecret";
-    return new Razorpay({ key_id, key_secret });
-};
-
 // 1. Create Payment Order (POST /orders/create-payment-order)
 export const createPaymentOrder = async (req, res) => {
     try {
+        const config = getRazorpayConfig();
+        if (!config) {
+            return res.status(503).json({ message: "Payments are temporarily unavailable" });
+        }
         const customer = req.customer;
-        const { shippingAddress } = req.body;
+        const { shippingAddress } = req.body ?? {};
 
         // 1. Validate shipping address
         if (!shippingAddress) {
@@ -73,7 +69,8 @@ export const createPaymentOrder = async (req, res) => {
             }
 
             // Verify requested quantity against latest available stock
-            if (cartItem.quantity > product.stock) {
+            if (!Number.isSafeInteger(cartItem.quantity) || cartItem.quantity < 1 ||
+                cartItem.quantity > product.stock) {
                 return res.status(400).json({
                     success: false,
                     message: `Insufficient stock for ${product.name}.`
@@ -87,6 +84,7 @@ export const createPaymentOrder = async (req, res) => {
             // Build snapshot
             orderItems.push({
                 product: product._id,
+                cartItem: cartItem._id,
                 name: product.name,
                 price: itemPrice,
                 quantity: cartItem.quantity,
@@ -108,33 +106,33 @@ export const createPaymentOrder = async (req, res) => {
                 pincode
             },
             totalAmount,
+            paymentMode: config.mode,
             paymentStatus: "PENDING",
             status: "PENDING_PAYMENT"
         });
 
-        // 5. Create Razorpay Order in paise (totalAmount * 100)
-        let razorpayOrderId = "";
         const amountInPaise = Math.round(totalAmount * 100);
-
-        try {
-            if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
-                const razorpay = getRazorpayInstance();
-                const rzpOrder = await razorpay.orders.create({
-                    amount: amountInPaise,
-                    currency: "INR",
-                    receipt: `receipt_${newOrder._id.toString().slice(-8)}`
-                });
-                razorpayOrderId = rzpOrder.id;
-            } else {
-                // Mock order ID if API credentials not yet placed in .env
-                razorpayOrderId = `order_mock_${Date.now()}`;
-            }
-        } catch (rzpError) {
-            console.error("Razorpay order creation error:", rzpError);
-            razorpayOrderId = `order_fallback_${Date.now()}`;
+        if (!Number.isSafeInteger(amountInPaise) || amountInPaise <= 0) {
+            return res.status(400).json({ message: "Invalid order amount" });
         }
 
-        newOrder.razorpayOrderId = razorpayOrderId;
+        let gatewayOrder;
+        try {
+            gatewayOrder = await razorpayClient(config).orders.create({
+                amount: amountInPaise,
+                currency: "INR",
+                receipt: String(newOrder._id)
+            });
+        } catch (error) {
+            console.error("Razorpay order creation failed", error.name, error.statusCode ?? "");
+            return res.status(502).json({ message: "Could not start payment. Please try again." });
+        }
+        if (!isRazorpayOrderId(gatewayOrder?.id) ||
+            gatewayOrder.amount !== amountInPaise || gatewayOrder.currency !== "INR") {
+            return res.status(502).json({ message: "Payment provider returned unexpected order details" });
+        }
+
+        newOrder.razorpayOrderId = gatewayOrder.id;
         await newOrder.save();
 
         // 6. Return checkout data
@@ -145,7 +143,7 @@ export const createPaymentOrder = async (req, res) => {
             razorpayOrderId: newOrder.razorpayOrderId,
             amount: amountInPaise,
             currency: "INR",
-            key: process.env.RAZORPAY_KEY_ID || "rzp_test_mockKey"
+            key: config.keyId
         });
 
     } catch (error) {
@@ -153,104 +151,6 @@ export const createPaymentOrder = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Internal server error while creating payment order",
-            error: error.message
-        });
-    }
-};
-
-// 2. Verify Payment (POST /orders/verify-payment)
-export const verifyPayment = async (req, res) => {
-    try {
-        const customer = req.customer;
-        const {
-            razorpay_order_id,
-            razorpay_payment_id,
-            razorpay_signature,
-            orderId
-        } = req.body;
-
-        if (!razorpay_order_id || !razorpay_payment_id) {
-            return res.status(400).json({
-                success: false,
-                message: "Missing payment identification details"
-            });
-        }
-
-        // Find corresponding order
-        const query = orderId
-            ? { _id: orderId, user: customer._id }
-            : { razorpayOrderId: razorpay_order_id, user: customer._id };
-
-        let order = await orderModel.findOne(query);
-
-        if (!order) {
-            return res.status(404).json({
-                success: false,
-                message: "Order not found"
-            });
-        }
-
-        // Verify HMAC SHA256 Signature
-        const key_secret = process.env.RAZORPAY_KEY_SECRET;
-        let isSignatureValid = false;
-
-        if (key_secret && razorpay_signature) {
-            const expectedSignature = crypto
-                .createHmac("sha256", key_secret)
-                .update(`${razorpay_order_id}|${razorpay_payment_id}`)
-                .digest("hex");
-
-            isSignatureValid = (expectedSignature === razorpay_signature);
-        } else {
-            // For mock testing when keys are dummy or not set
-            isSignatureValid = true;
-        }
-
-        // If signature is invalid: 400 - DO NOT CLEAR CART
-        if (!isSignatureValid) {
-            order.paymentStatus = "FAILED";
-            await order.save();
-            return res.status(400).json({
-                success: false,
-                message: "Invalid payment signature. Payment verification failed. Cart was not cleared."
-            });
-        }
-
-        // If valid: Mark Payment PAID + Order PLACED
-        order.paymentStatus = "PAID";
-        order.status = "PLACED";
-        order.razorpayPaymentId = razorpay_payment_id;
-        await order.save();
-
-        // Reduce product stock
-        for (const item of order.items) {
-            await productModel.findOneAndUpdate({ _id: item.product, archivedAt: null }, {
-                $inc: { stock: -item.quantity }
-            });
-        }
-
-        // Clear user cart in MongoDB
-        customer.cart = [];
-        await customer.save();
-
-        // Try automatic dispatch. An administrator can retry from the order page.
-        try {
-            order = await dispatchShipment(order._id, customer) ?? order;
-        } catch (error) {
-            console.error("Shiprocket order registration failed:", error.message);
-        }
-
-        return res.status(200).json({
-            success: true,
-            message: "Payment verified and order placed successfully",
-            order
-        });
-
-    } catch (error) {
-        console.error("Error in verifyPayment:", error);
-        return res.status(500).json({
-            success: false,
-            message: "Internal server error while verifying payment",
             error: error.message
         });
     }
@@ -386,13 +286,17 @@ export const getOrderTracking = async (req, res) => {
 const dispatchableStatuses = ["PLACED", "CONFIRMED", "PROCESSING"];
 
 const dispatchShipment = async (id, customer) => {
-    const live = Boolean(process.env.SHIPROCKET_EMAIL && process.env.SHIPROCKET_PASSWORD);
-    const unsent = [{ "shiprocket.orderId": { $in: [null, ""] } }];
-    if (live) unsent.push({ "shiprocket.awbCode": /^SR-AWB-DEL-/ });
+    const unsent = [
+        { "shiprocket.orderId": { $in: [null, ""] } },
+        { "shiprocket.awbCode": /^SR-AWB-DEL-/ }
+    ];
     const order = await orderModel.findOneAndUpdate({
         _id: id,
         status: { $in: dispatchableStatuses },
         paymentStatus: "PAID",
+        paymentMode: "live",
+        paymentVerifiedAt: { $type: "date" },
+        fulfillmentHold: null,
         $or: unsent,
         dispatchStartedAt: null
     }, { $set: { dispatchStartedAt: new Date() } });
@@ -400,7 +304,7 @@ const dispatchShipment = async (id, customer) => {
 
     try {
         const result = await createShiprocketOrder(order, customer);
-        if (live && result?.mode !== "live") {
+        if (result?.mode !== "live") {
             throw new Error("Shiprocket could not create a live shipment. Check the connection and try again.");
         }
         if (!result?.success || !result.orderId) {
@@ -443,7 +347,7 @@ export const dispatchOrderToShiprocket = async (req, res) => {
         const dispatched = await dispatchShipment(id, order.user);
         if (!dispatched) {
             return res.status(409).json({
-                message: "Order is unpaid, already registered, or unavailable for dispatch"
+                message: "Dispatch requires a verified live payment, available stock, and an eligible shipment"
             });
         }
         return res.json({ success: true, order: dispatched, shiprocket: dispatched.shiprocket });

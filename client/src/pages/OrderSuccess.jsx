@@ -45,6 +45,7 @@ const OrderSuccess = () => {
   const isSuccessRoute = location.pathname.startsWith("/order-success");
 
   const [order, setOrder] = useState(null);
+  const [refreshCount, setRefreshCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -83,7 +84,12 @@ const OrderSuccess = () => {
         const response = await axiosInstance.get(`/orders/${id}`);
         if (response.data.success) {
           setOrder(response.data.order);
-          fetchTracking(id);
+          const shipment = response.data.order.shiprocket;
+          if (shipment?.orderId && !shipment.simulated && !shipment.awbCode?.startsWith("SR-AWB-DEL-")) {
+            fetchTracking(id);
+          } else {
+            setTrackingData(null);
+          }
         }
       } catch (err) {
         console.error("Failed to load order:", err);
@@ -96,7 +102,7 @@ const OrderSuccess = () => {
     if (id) {
       fetchOrder();
     }
-  }, [id]);
+  }, [id, refreshCount]);
 
   if (loading) {
     return (
@@ -164,7 +170,7 @@ const OrderSuccess = () => {
         <div className="bg-[#FFFCF5] rounded-2xl border border-[#E7E0D2] shadow-xs p-6 sm:p-10 text-center mb-8 overflow-hidden relative">
           <div className="h-1 bg-gradient-to-r from-[#173B24] via-[#F3C43D] to-[#173B24] absolute top-0 left-0 right-0"></div>
 
-          {isSuccessRoute ? (
+          {isSuccessRoute && order.paymentStatus === "PAID" && !order.fulfillmentHold ? (
             <>
               <div className="w-16 h-16 bg-[#173B24] text-[#F3C43D] rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
                 <CheckCircle2 size={36} />
@@ -194,6 +200,17 @@ const OrderSuccess = () => {
                 Placed on {formattedDate}
               </p>
             </>
+          )}
+
+          {order.paymentStatus !== "PAID" && (
+            <div className="mt-4 text-sm" role="status">
+              <p>Payment has not been confirmed. If you already paid, check the status before trying again.</p>
+              <button type="button" className="mt-2 font-semibold underline"
+                onClick={() => setRefreshCount(count => count + 1)}>Refresh payment status</button>
+            </div>
+          )}
+          {order.fulfillmentHold && (
+            <p className="mt-4 text-sm" role="status">Payment received. This order is awaiting stock review.</p>
           )}
 
           {/* Quick Meta Ribbon */}
@@ -262,7 +279,8 @@ const OrderSuccess = () => {
         )}
 
         {/* Shiprocket Delivery Hub & Live Tracking */}
-        <div className="bg-[#FFFCF5] rounded-2xl border border-[#E7E0D2] shadow-xs p-6 sm:p-8 mb-8 overflow-hidden">
+        {order.shiprocket?.orderId && !order.shiprocket.simulated &&
+          !order.shiprocket.awbCode?.startsWith("SR-AWB-DEL-") && <div className="bg-[#FFFCF5] rounded-2xl border border-[#E7E0D2] shadow-xs p-6 sm:p-8 mb-8 overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#E7E0D2]">
             <div className="flex items-center gap-3.5">
               <div className="w-11 h-11 rounded-xl bg-[#173B24] text-[#F3C43D] flex items-center justify-center shadow-xs">
@@ -372,7 +390,7 @@ const OrderSuccess = () => {
               </div>
             </div>
           )}
-        </div>
+        </div>}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 

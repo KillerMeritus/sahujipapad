@@ -13,6 +13,7 @@ function OrderDetails({ order, onClose, onChange }) {
   const shipment = order.shiprocket;
   const simulated = shipment?.simulated || shipment?.awbCode?.startsWith("SR-AWB-DEL-");
   const canDispatch = (!shipment?.orderId || simulated) && order.paymentStatus === "PAID" &&
+    order.paymentMode === "live" && order.paymentVerifiedAt && !order.fulfillmentHold &&
     ["PLACED", "CONFIRMED", "PROCESSING"].includes(order.status);
 
   async function save(action) {
@@ -85,6 +86,8 @@ function OrderDetails({ order, onClose, onChange }) {
           <button className={primary} type="submit" disabled={busy || order.paymentStatus !== "PAID" || !orderStatuses.includes(status)}>Save status</button>
           {canDispatch && <button className={button} type="button" disabled={busy} onClick={() => save("dispatch")}>Dispatch with Shiprocket</button>}
         </div>
+        {order.paymentMode === "test" && <p className="text-sm">Test payment · Dispatch disabled</p>}
+        {order.fulfillmentHold && <p className="text-sm text-amber-800" role="alert">{order.fulfillmentHold}. Review before fulfilment.</p>}
         {shipment?.orderId && <p className="text-sm">
           {simulated ? "Simulated Shiprocket order " : "Shiprocket order "}{shipment.orderId}
           {shipment.courierName && ` · ${shipment.courierName}`}

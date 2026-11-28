@@ -27,6 +27,7 @@ const orderSchema = new mongoose.Schema(
           type: Number,
           required: true
         },
+        cartItem: mongoose.Schema.Types.ObjectId,
         packSize: String,
         image: {
           type: String
@@ -85,6 +86,10 @@ const orderSchema = new mongoose.Schema(
       type: String
     },
 
+    paymentMode: { type: String, enum: ["test", "live"] },
+    paymentVerifiedAt: Date,
+    fulfillmentHold: String,
+
     courierNotes: { type: String, maxlength: 1000 },
     dispatchStartedAt: { type: Date, select: false },
     shiprocket: {
@@ -101,6 +106,8 @@ const orderSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+orderSchema.index({ razorpayOrderId: 1 });
 
 const orderModel = mongoose.model("order", orderSchema);
 

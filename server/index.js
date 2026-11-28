@@ -9,6 +9,7 @@ import customerRoutes from './routes/customer.routes.js';
 import productsRoutes from './routes/products.routes.js';
 import wishlistRoutes from './routes/wishlist.routes.js';
 import cartRoutes from './routes/cart.routes.js';
+import { handleRazorpayWebhook } from "./controllers/payment.controllers.js";
 import orderRoutes from './routes/order.routes.js';
 
 const app = express();
@@ -52,6 +53,8 @@ app.use(cors({
     exposedHeaders: ["Set-Cookie"]
 }));
 
+app.post("/orders/razorpay/webhook",
+    express.raw({ type: "application/json" }), handleRazorpayWebhook);
 app.use(express.json());
 app.use(cookieParser());
 
