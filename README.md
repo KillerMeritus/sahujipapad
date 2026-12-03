@@ -4,6 +4,10 @@ Sahuji Papad is a full-stack storefront for buying papad online. Customers brows
 
 **Stack:** React and Vite, Node.js and Express, MongoDB, Razorpay, Cloudinary, and Shiprocket.
 
+## Live storefront
+
+Visit [sahujipapad.com](https://sahujipapad.com) to browse the deployed storefront.
+
 ## Try the app locally
 
 Use Node.js 22.12 or later, npm, and a MongoDB replica set or Atlas cluster. Checkout finalization uses MongoDB transactions.
