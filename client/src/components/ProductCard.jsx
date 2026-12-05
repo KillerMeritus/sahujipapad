@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { ShoppingBag, ArrowRight, Check } from "lucide-react";
@@ -49,7 +49,7 @@ const ProductCard = ({ product }) => {
                 setAddedSuccess(true);
                 setTimeout(() => setAddedSuccess(false), 2000);
             }
-        } catch (error) {
+        } catch {
             setCartError("Failed to add to cart");
         } finally {
             setAddingToCart(false);
@@ -73,13 +73,13 @@ const ProductCard = ({ product }) => {
                 </div>
 
                 {/* Product Information */}
-                <div className="p-4 sm:p-5 pb-2">
+                <div className="px-2.5 pt-2.5 pb-2 sm:px-5 sm:pt-5">
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-[#82620D]">
                         {product.category}
                     </p>
                     <h3
                         onClick={() => navigate(`/products/${product._id}`)}
-                        className="font-serif font-bold text-base text-[#173B24] hover:text-[#C29013] transition-colors cursor-pointer line-clamp-2 mt-0.5"
+                        className="font-serif font-bold text-sm text-[#173B24] sm:text-base hover:text-[#C29013] transition-colors cursor-pointer line-clamp-2 mt-0.5"
                         title={product.name}
                     >
                         {product.name}
@@ -91,16 +91,16 @@ const ProductCard = ({ product }) => {
                         </p>
                     )}
 
-                    <div className="flex items-baseline justify-between mt-3">
+                    <div className="mt-2.5 flex flex-wrap items-baseline justify-between gap-1">
                         <div>
-                            <span className="text-xl font-extrabold text-[#202820]">
+                            <span className="text-base font-extrabold sm:text-xl text-[#202820]">
                                 ₹{product.price.toLocaleString("en-IN")}
                             </span>
                             <span className="text-xs text-[#737D8C] ml-1">/ pack</span>
                         </div>
 
                         <span
-                            className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+                            className={`whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-medium sm:px-2 sm:text-xs ${
                                 product.stock > 0
                                     ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                                     : "bg-red-50 text-red-600 border border-red-200"
@@ -113,7 +113,7 @@ const ProductCard = ({ product }) => {
             </div>
 
             {/* Actions Section */}
-            <div className="p-4 sm:p-5 pt-0 space-y-2 mt-2">
+            <div className="mt-1 space-y-1 px-2.5 pb-2.5 sm:mt-2 sm:space-y-2 sm:px-5 sm:pb-5">
                 {/* Add to Cart Button */}
                 <button
                     onClick={handleAddToCart}
@@ -122,7 +122,7 @@ const ProductCard = ({ product }) => {
                         product.stock === 0 ||
                         (cartItem && cartItem.quantity >= product.stock)
                     }
-                    className={`w-full py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 disabled:bg-gray-300 disabled:cursor-not-allowed shadow-xs ${
+                    className={`min-h-11 w-full rounded-lg px-1.5 py-2 text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 disabled:bg-gray-300 disabled:cursor-not-allowed shadow-xs ${
                         addedSuccess
                             ? "bg-emerald-600 text-white"
                             : "bg-[#173B24] hover:bg-[#112d1b] text-white"
@@ -135,7 +135,7 @@ const ProductCard = ({ product }) => {
                         </>
                     ) : (
                         <>
-                            <ShoppingBag size={15} className="text-[#F3C43D]" />
+                            <ShoppingBag size={15} className="shrink-0 text-[#F3C43D]" />
                             <span>
                                 {addingToCart
                                     ? "Adding..."
@@ -159,10 +159,10 @@ const ProductCard = ({ product }) => {
                 {/* View Details */}
                 <button
                     onClick={() => navigate(`/products/${product._id}`)}
-                    className="w-full text-[#173B24] hover:text-[#C29013] py-1 text-xs font-semibold transition-colors flex items-center justify-center gap-1"
+                    className="w-full text-[#173B24] hover:text-[#C29013] min-h-9 py-1 text-xs font-semibold transition-colors flex items-center justify-center gap-1"
                 >
-                    <span>View Ingredients & Details</span>
-                    <ArrowRight size={13} />
+                    <span>View details</span>
+                    <ArrowRight aria-hidden="true" size={13} className="shrink-0" />
                 </button>
             </div>
         </div>

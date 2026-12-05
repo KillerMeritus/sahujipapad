@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   Search,
@@ -289,7 +289,7 @@ const Products = () => {
           </div>
         ) : (
           /* Responsive Product Grid: 2 per row mobile, 3 tablet, 4 desktop */
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 stagger-children">
+          <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-6 md:grid-cols-3 xl:grid-cols-4 stagger-children">
             {products.map((product) => (
               <ProductCard key={product._id} product={product} />
             ))}
