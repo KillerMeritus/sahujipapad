@@ -62,33 +62,24 @@ const ProductCard = ({ product }) => {
             <div>
                 {/* Product Image */}
                 <div
-                    className="relative h-48 sm:h-52 bg-[#F8F1E2] overflow-hidden cursor-pointer"
+                    className="relative aspect-square bg-[#FAF2E8] cursor-pointer"
                     onClick={() => navigate(`/products/${product._id}`)}
                 >
                     <img
                         src={product.image}
                         alt={product.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                        className="block h-full w-full object-contain"
                     />
-
-                    {/* Category Label */}
-                    <span className="absolute top-2.5 left-2.5 text-[10.5px] font-bold px-2.5 py-1 rounded-md bg-[#173B24]/90 backdrop-blur-sm text-[#F3C43D] border border-[#F3C43D]/30 shadow-xs">
-                        {product.category}
-                    </span>
-
-                    {/* Quick view overlay on hover */}
-                    <div className="absolute inset-0 bg-[#173B24]/0 group-hover:bg-[#173B24]/10 transition-colors duration-300 flex items-center justify-center">
-                        <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-white/90 backdrop-blur-sm text-[#173B24] text-[11px] font-bold px-3 py-1.5 rounded-full shadow-sm">
-                            View Details
-                        </span>
-                    </div>
                 </div>
 
                 {/* Product Information */}
                 <div className="p-4 sm:p-5 pb-2">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#82620D]">
+                        {product.category}
+                    </p>
                     <h3
                         onClick={() => navigate(`/products/${product._id}`)}
-                        className="font-serif font-bold text-base text-[#173B24] hover:text-[#C29013] transition-colors cursor-pointer line-clamp-1"
+                        className="font-serif font-bold text-base text-[#173B24] hover:text-[#C29013] transition-colors cursor-pointer line-clamp-2 mt-0.5"
                         title={product.name}
                     >
                         {product.name}

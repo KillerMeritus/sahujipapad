@@ -829,11 +829,11 @@ const ProductDetails = () => {
                   className="bg-[#FFFCF5] rounded-xl border border-[#E7E0D2] p-4 shadow-xs hover:shadow-md transition cursor-pointer group flex flex-col justify-between"
                 >
                   <div>
-                    <div className="h-36 rounded-lg overflow-hidden bg-[#F8F1E2] mb-3">
+                    <div className="aspect-square rounded-lg overflow-hidden bg-[#FAF2E8] mb-3">
                       <img
                         src={rel.image}
                         alt={rel.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        className="block h-full w-full object-contain"
                       />
                     </div>
                     <span className="text-[10px] font-bold text-[#C29013] uppercase tracking-wider block">
