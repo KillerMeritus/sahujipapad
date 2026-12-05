@@ -482,11 +482,11 @@ const Home = () => {
                   >
                     <div>
                       {/* Product Photograph with Tag */}
-                      <div className="relative h-44 bg-[#F8F1E2] overflow-hidden">
+                      <div className="relative aspect-square bg-[#FAF2E8]">
                         <img
                           src={product.image}
                           alt={product.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          className="block h-full w-full object-contain"
                         />
                         
                         {/* Best Seller / Deal Label */}
