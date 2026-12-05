@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import {
@@ -99,13 +99,14 @@ const Navbar = () => {
   return (
     <header className="sticky top-0 z-50 shadow-sm transition-all duration-200">
       {/* 4. Announcement Bar */}
-      <div className="bg-[#173B24] text-[#F8F1E2] text-[11px] md:text-xs py-2 px-4 border-b border-[#214f31]">
-        <div className="max-w-[1380px] mx-auto flex items-center justify-between gap-4">
+      <div className="bg-[#173B24] text-[#F8F1E2] text-[11px] md:text-xs px-4 sm:py-1 border-b border-[#214f31]">
+        <div className="max-w-[1380px] mx-auto flex items-center justify-between gap-2 sm:gap-4">
           {/* Left: Brand positioning & Free Delivery */}
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <span className="flex items-center gap-1.5 font-medium text-[#F3C43D]">
               <Truck size={14} className="shrink-0" />
-              <span>Free Delivery On Orders Above ₹499</span>
+              <span className="sm:hidden">Free delivery above ₹499</span>
+              <span className="hidden sm:inline">Free Delivery On Orders Above ₹499</span>
             </span>
             <span className="hidden lg:inline text-white/30">•</span>
             <span className="hidden lg:inline text-white/80">
@@ -114,47 +115,49 @@ const Navbar = () => {
           </div>
 
           {/* Right: Phone & WhatsApp contact */}
-          <div className="flex items-center gap-4 text-white/90">
+          <div className="flex shrink-0 items-center gap-1 text-white/90 sm:gap-4">
             <a
               href="tel:+919876543210"
-              className="flex items-center gap-1.5 hover:text-[#F3C43D] transition-colors"
+              aria-label="Call Sahu Ji Papad"
+              className="flex min-h-9 min-w-9 items-center justify-center gap-1.5 hover:text-[#F3C43D] transition-colors"
             >
               <Phone size={13} className="text-[#F3C43D]" />
               <span className="hidden sm:inline">+91 98765 43210</span>
             </a>
-            <span className="text-white/30">•</span>
+            <span className="hidden text-white/30 sm:inline">•</span>
             <a
               href="https://wa.me/919876543210"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1.5 hover:text-[#F3C43D] transition-colors font-medium text-[#F3C43D]"
+              aria-label="Order on WhatsApp"
+              className="flex min-h-9 min-w-9 items-center justify-center gap-1.5 font-medium text-[#F3C43D]"
             >
               <MessageCircle size={13} />
-              <span>WhatsApp Order</span>
+              <span className="hidden sm:inline">WhatsApp Order</span>
             </a>
           </div>
         </div>
       </div>
 
       {/* 5. Main Navigation Header */}
-      <nav className="bg-[#FFFCF5] border-b border-[#E7E0D2] min-h-[78px] flex items-center">
-        <div className="max-w-[1380px] w-full mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-6">
+      <nav className="bg-[#FFFCF5] border-b border-[#E7E0D2] flex min-h-14 items-center sm:min-h-[78px]">
+        <div className="max-w-[1380px] w-full mx-auto px-4 sm:px-6 py-2 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
           
           {/* Left: Logo & Brand Tagline */}
-          <Link to="/home" className="flex flex-col group shrink-0">
+          <Link to="/home" onClick={() => setMobileMenuOpen(false)} className="group flex min-w-0 flex-col">
             <div className="flex items-center gap-2">
-              <span className="font-serif text-2xl sm:text-[27px] font-extrabold text-[#173B24] tracking-tight group-hover:text-[#112d1b] transition-colors">
+              <span className="whitespace-nowrap font-serif text-[clamp(1.125rem,5.4vw,1.5rem)] sm:text-[27px] font-extrabold text-[#173B24] tracking-tight group-hover:text-[#112d1b] transition-colors">
                 SAHU JI <span className="text-[#C29013]">PAPAD</span>
               </span>
               <Sparkles size={16} className="text-[#F3C43D] hidden sm:inline" />
             </div>
-            <span className="text-[10px] sm:text-[11px] font-medium tracking-wider uppercase text-[#737D8C] -mt-1">
+            <span className="-mt-1 hidden whitespace-nowrap text-[11px] font-medium uppercase tracking-wider text-[#737D8C] sm:block">
               Pure Taste • Royal Crunch • Estd. 1984
             </span>
           </Link>
 
           {/* Center: Desktop Navigation Links */}
-          <div className="hidden lg:flex items-center gap-1.5 xl:gap-2">
+          <div className="hidden xl:flex items-center gap-1.5 2xl:gap-2">
             {navLinks.map((link) => {
               const active = isActive(link.path);
               return (
@@ -185,7 +188,7 @@ const Navbar = () => {
           </div>
 
           {/* Right Section: Search & Actions */}
-          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-2 2xl:gap-4">
             
             {/* Search Input (Desktop) */}
             <form
@@ -197,7 +200,7 @@ const Navbar = () => {
                 placeholder="Search papad flavours..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-44 lg:w-56 pl-8 pr-3 py-1.5 text-xs bg-[#F8F1E2] border border-[#E7E0D2] rounded-full focus:outline-hidden focus:border-[#173B24] focus:ring-1 focus:ring-[#173B24] text-[#202820] placeholder-[#737D8C]"
+                className="w-40 xl:w-44 2xl:w-56 pl-8 pr-3 py-1.5 text-xs bg-[#F8F1E2] border border-[#E7E0D2] rounded-full focus:outline-hidden focus:border-[#173B24] focus:ring-1 focus:ring-[#173B24] text-[#202820] placeholder-[#737D8C]"
               />
               <Search
                 size={14}
@@ -208,8 +211,9 @@ const Navbar = () => {
             {/* Shopping Cart Icon with badge */}
             <Link
               to="/cart"
-              className="relative p-2 rounded-full text-[#173B24] hover:bg-[#F8F1E2] transition-colors flex items-center"
-              title="Shopping Cart"
+              onClick={() => setMobileMenuOpen(false)}
+              className="relative grid size-11 place-items-center rounded-full text-[#173B24] transition-colors hover:bg-[#F8F1E2]"
+              aria-label={cartCount > 0 ? `Shopping cart, ${cartCount} items` : "Shopping cart"}
             >
               <ShoppingBag size={20} />
               {isLoggedIn && cartCount > 0 && (
@@ -223,9 +227,13 @@ const Navbar = () => {
             {isLoggedIn ? (
               <div className="relative">
                 <button
-                  onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="px-3 py-1.5 rounded-full bg-[#F8F1E2] border border-[#E7E0D2] text-[#173B24] hover:border-[#173B24] transition-colors flex items-center gap-2 text-xs font-semibold"
-                  title="Account"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setUserDropdownOpen(!userDropdownOpen);
+                  }}
+                  aria-label="Account"
+                  aria-expanded={userDropdownOpen}
+                  className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full text-xs font-semibold text-[#173B24] hover:bg-[#F8F1E2] sm:min-h-9 sm:border sm:border-[#E7E0D2] sm:px-3"
                 >
                   <div className="w-5 h-5 rounded-full bg-[#173B24] text-[#F3C43D] flex items-center justify-center text-[10px] font-bold">
                     {currentUser?.fullName?.charAt(0)?.toUpperCase() || "U"}
@@ -268,18 +276,25 @@ const Navbar = () => {
             ) : (
               <Link
                 to={`/login?redirect=${encodeURIComponent(location.pathname + location.search)}`}
-                className="px-3.5 py-1.5 rounded-full bg-[#173B24] hover:bg-[#112d1b] text-[#F3C43D] text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors border border-[#F3C43D]/40"
+                aria-label="Sign in"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full text-xs font-semibold text-[#173B24] transition-colors hover:bg-[#F8F1E2] sm:min-h-9 sm:bg-[#173B24] sm:px-3.5 sm:text-[#F3C43D] sm:hover:bg-[#112d1b]"
               >
-                <User size={13} />
-                <span>Sign In</span>
+                <User aria-hidden="true" size={19} className="sm:size-4" />
+                <span className="hidden sm:inline">Sign In</span>
               </Link>
             )}
 
             {/* Mobile Menu Toggle Button */}
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-md text-[#173B24] hover:bg-[#F8F1E2]"
-              aria-label="Toggle menu"
+              onClick={() => {
+                setUserDropdownOpen(false);
+                setMobileMenuOpen(!mobileMenuOpen);
+              }}
+              className="grid size-11 place-items-center rounded-md text-[#173B24] hover:bg-[#F8F1E2] xl:hidden"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls={mobileMenuOpen ? "mobile-navigation" : undefined}
             >
               {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
@@ -288,7 +303,7 @@ const Navbar = () => {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-[#FFFCF5] border-t border-[#E7E0D2] px-4 py-4 space-y-3 absolute top-full left-0 w-full shadow-xl">
+          <div id="mobile-navigation" className="absolute inset-x-0 top-full max-h-[calc(100dvh-6rem)] space-y-3 overflow-y-auto border-t border-[#E7E0D2] bg-[#FFFCF5] px-4 py-4 shadow-xl xl:hidden">
             {/* Search Input for Mobile */}
             <form onSubmit={handleSearchSubmit} className="relative mb-3">
               <input

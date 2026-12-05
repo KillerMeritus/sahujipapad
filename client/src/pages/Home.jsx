@@ -68,32 +68,35 @@ function Home() {
       )}
 
       <section className="bg-[#173B24] text-[#FFFCF5]">
-        <div className="mx-auto grid max-w-[1280px] items-center gap-8 px-5 py-10 sm:px-8 sm:py-14 md:grid-cols-2 lg:gap-16 lg:py-16">
-          <div>
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#F3C43D]">
-              <MapPin aria-hidden="true" size={15} />
+        <div className="mx-auto grid max-w-[1280px] grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] items-center gap-x-3 gap-y-4 px-4 py-6 sm:gap-x-8 sm:px-8 sm:py-10 md:grid-cols-2 md:gap-y-5 md:py-14 lg:gap-x-16 lg:py-16">
+          <div className="col-span-2 md:col-span-1 md:self-end">
+            <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F3C43D] sm:text-xs">
+              <MapPin aria-hidden="true" size={14} />
               Vidisha, Madhya Pradesh
             </p>
-            <h1 className="mt-4 text-[clamp(2.5rem,5.6vw,5rem)] font-bold leading-[1.04] tracking-tight">
-              Papad, chips <span className="text-[#F3C43D]">&amp; fryums</span>
+            <h1 className="mt-2 text-[clamp(1.875rem,7.2vw,3rem)] font-bold leading-[1.08] tracking-tight md:mt-4 md:text-[clamp(3rem,5.6vw,5rem)]">
+              Papad, chips <span className="inline-block text-[#F3C43D]">&amp; fryums</span>
             </h1>
-            <p className="mt-5 max-w-md text-sm leading-relaxed text-[#F8F1E2] sm:text-base">
-              Find classic moong papad, sabudana chips and colourful fryums from Sahu Ji Papad.
+          </div>
+
+          <div className="col-start-1 row-start-2 md:self-start">
+            <p className="max-w-md text-xs leading-relaxed text-[#F8F1E2] sm:text-base">
+              Classic moong papad, sabudana chips and colourful fryums.
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 sm:mt-6">
               <Link
                 to="/products"
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#F3C43D] px-5 py-3 text-sm font-bold text-[#173B24] transition-colors hover:bg-[#FFDB71]"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#F3C43D] px-3 py-2.5 text-xs font-bold text-[#173B24] transition-colors hover:bg-[#FFDB71] sm:gap-2 sm:px-5 sm:text-sm"
               >
-                Browse products <ArrowRight aria-hidden="true" size={17} />
+                Browse products <ArrowRight aria-hidden="true" size={15} className="shrink-0" />
               </Link>
-              <Link to="/about" className="py-2 text-sm font-semibold underline decoration-[#F3C43D]/65 underline-offset-4">
+              <Link to="/about" className="hidden py-2 text-sm font-semibold underline decoration-[#F3C43D]/65 underline-offset-4 md:inline-flex">
                 Our story
               </Link>
             </div>
           </div>
 
-          <figure className="mx-auto w-full max-w-[440px] overflow-hidden rounded-2xl bg-[#FAF2E8] ring-1 ring-[#F3C43D]/35 md:ml-auto md:mr-0">
+          <figure className="col-start-2 row-start-2 ml-auto w-full max-w-[220px] overflow-hidden rounded-xl bg-[#FAF2E8] ring-1 ring-[#F3C43D]/35 md:row-span-2 md:row-start-1 md:max-w-[440px] md:rounded-2xl">
             <img
               src={moongPhoto}
               alt="A stack of thin moong papads with visible spice flecks"
@@ -102,7 +105,7 @@ function Home() {
               fetchPriority="high"
               className="block h-auto w-full"
             />
-            <figcaption className="border-t border-[#E7E0D2] px-4 py-2.5 text-sm font-semibold text-[#173B24]">
+            <figcaption className="border-t border-[#E7E0D2] px-2 py-1.5 text-center text-[10px] font-semibold text-[#173B24] sm:px-4 sm:py-2.5 sm:text-left sm:text-sm">
               Moong Papad
             </figcaption>
           </figure>
@@ -110,19 +113,19 @@ function Home() {
       </section>
 
       <section aria-labelledby="collections-heading" className="border-b border-[#E7E0D2] bg-[#F8F1E2]">
-        <div className="mx-auto max-w-[1280px] px-5 py-9 sm:px-8 sm:py-11">
+        <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-8 sm:py-11">
           <h2 id="collections-heading" className="text-2xl font-bold text-[#173B24] sm:text-3xl">Shop by category</h2>
-          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3 lg:grid-cols-4">
             {collections.map(({ name, photo }) => (
               <Link
                 key={name}
                 to={`/products?category=${encodeURIComponent(name)}`}
-                className="group flex flex-col overflow-hidden rounded-xl border border-[#E7E0D2] bg-[#FFFCF5] transition-colors hover:border-[#8F742F] sm:flex-row sm:items-center"
+                className="flex min-h-12 items-center overflow-hidden rounded-xl border border-[#E7E0D2] bg-[#FFFCF5] transition-colors hover:border-[#8F742F]"
               >
-                <img src={photo} alt="" width="320" height="320" loading="lazy" className="aspect-square w-full object-contain sm:w-24" />
-                <span className="flex flex-1 items-center justify-between gap-1 px-3 py-3 font-serif text-base font-bold text-[#173B24] sm:px-4">
+                <img src={photo} alt="" width="320" height="320" loading="lazy" className="aspect-square w-12 shrink-0 object-contain sm:w-20 lg:w-24" />
+                <span className="flex flex-1 items-center justify-between gap-1 px-2 py-2 font-serif text-sm font-bold text-[#173B24] sm:px-4 sm:text-base">
                   {name}
-                  <ArrowRight aria-hidden="true" size={16} className="shrink-0 text-[#82620D]" />
+                  <ArrowRight aria-hidden="true" size={16} className="hidden shrink-0 text-[#82620D] sm:block" />
                 </span>
               </Link>
             ))}
@@ -130,8 +133,8 @@ function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="featured-heading" className="mx-auto max-w-[1280px] px-5 py-10 sm:px-8 sm:py-14">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <section aria-labelledby="featured-heading" className="mx-auto max-w-[1280px] px-4 py-7 sm:px-8 sm:py-14">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 sm:mb-5">
           <h2 id="featured-heading" className="text-2xl font-bold text-[#173B24] sm:text-4xl">Featured products</h2>
           <Link to="/products" className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-[#173B24] hover:underline">
             View all products <ArrowRight aria-hidden="true" size={16} />
@@ -143,7 +146,7 @@ function Home() {
         ) : productError ? (
           <p role="status" className="py-6 text-sm text-[#58574D]">Featured products couldn’t load. Open the catalog to try again.</p>
         ) : featuredProducts.length ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-4">
             {featuredProducts.map((product) => <ProductCard key={product._id} product={product} />)}
           </div>
         ) : (
